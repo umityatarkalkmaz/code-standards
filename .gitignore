@@ -76,6 +76,16 @@ expo-env.d.ts
 **/ios/Pods/
 *.iml
 
+# --- Kotlin / Gradle / Android ---
+.gradle/
+.kotlin/
+local.properties
+captures/
+*.hprof
+
+# --- Project-scoped tool binaries (e.g. ktlint) ---
+.tools/
+
 # --- Claude Code (personal, non-shared settings) ---
 .claude/settings.local.json
 

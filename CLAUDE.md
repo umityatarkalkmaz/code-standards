@@ -10,9 +10,7 @@
 
 - Always apply the `code-standards` skill before writing, editing or reviewing code. Its references are authoritative: do not search the web for language standards they already cover.
 - Make file changes with the Edit/Write tools so the standards hook can verify them.
-- Security first, Action-Object naming, minimal code, project-scoped dependencies, Conventional Commits and CHANGELOG: the rules live in the `code-standards` skill.
-- Test-first: write the failing test before the implementation.
-- Always use language-tagged code blocks.
+- Security first, test-first, Action-Object naming, minimal code, HTML structure, Windows as a target platform, project-scoped dependencies, Conventional Commits and CHANGELOG: the rules live in the `code-standards` skill.
 
 ## Correctness
 
@@ -25,6 +23,7 @@
 - Do not propose out-of-scope features or "next steps" lists unless asked. Do state risks you see and a clearly better approach, briefly.
 - Ask questions only when a decision is required, and put the question at the very start of the response.
 - Never shorten errors or risks: state them clearly, with the reason.
+- Always use language-tagged code blocks.
 
 ## Project-Specific Notes
 

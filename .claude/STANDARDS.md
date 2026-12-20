@@ -24,31 +24,37 @@ everything is project-level: nothing depends on `~/.claude`.
 1. **At write time (skill)**: Claude sees the skill's description at session start and loads
    `SKILL.md` when it writes or reviews code. The routing table points it to one reference
    file per language (progressive disclosure: only the needed reference enters context).
-   Each reference has the same sections: Tooling, Project Layout, Naming, Security
-   Specifics, Testing, Checklist, plus a `Verified:` date and version table.
+   References use the same section names (Tooling, Project Layout, Naming, Security
+   Specifics, Testing, Checklist) plus a `Verified:` date and version table; a section with
+   nothing language-specific is left out.
 2. **After write (hook)**: after every `Edit`/`Write`, `check-file.sh` receives the tool input
    as JSON on stdin and:
    - resolves the file path and ignores anything outside `$CLAUDE_PROJECT_DIR`, non-regular
      files and generated/dependency directories (`node_modules`, `vendor`, `target`, ...);
    - picks tools by file extension, preferring project-local binaries (`node_modules/.bin`,
-     `vendor/bin`, `.venv/bin`) over `PATH`;
+     `vendor/bin`, `.venv/bin`, `.tools/bin`) over `PATH`;
    - runs formatters in place, then linters; package-level analysers (`cargo clippy`,
      `golangci-lint run`, `go vet`, `phpstan`, `dart`/`flutter analyze`) run under a 90 s timeout.
+     Gradle-based checks (Android Lint) are too slow for a per-file hook and run only in CI.
 3. **Session start (web only)**: when `CLAUDE_CODE_REMOTE=true`, `session-start.sh` finds
    manifests up to three levels deep and installs dependencies project-scoped, only where a
-   lockfile is committed: `npm install` / `pnpm install --frozen-lockfile` /
+   lockfile is committed: `npm ci` / `pnpm install --frozen-lockfile` /
    `yarn install --immutable`, `composer install`, `uv sync --frozen`, `flutter`/`dart pub get`,
-   `go mod download`, `cargo fetch --locked`. It runs synchronously (each step capped at
-   240 s) and reports installed, failed and missing toolchains to Claude as session context.
-   Locally it does nothing.
+   `go mod download`, `cargo fetch --locked`. Gradle dependencies are not prefetched: the
+   download is large and Gradle resolves them on the first build. It runs synchronously (each
+   step capped at 240 s) and reports installed, failed and missing toolchains to Claude as
+   session context. Locally it does nothing.
 4. **In CI**: `.github/workflows/code-standards.yml` runs on pull requests and pushes to
-   `main`. It sets up only the toolchains whose markers exist (Node LTS, uv, PHP 8.5, Go from
-   `go.mod`, Flutter stable; Rust, Composer and shellcheck come with the runner), installs
-   dependencies with `session-start.sh`, then `ci-check.sh` runs `check-file.sh` on every
-   changed file. Lint findings fail the job; so does any file a formatter changes, because it
-   was committed unformatted. Missing tools are reported as warnings. This also covers
-   changes made by hand or through Bash, which the PostToolUse hook never sees. Actions
-   are pinned to commit SHAs; update them deliberately.
+   `main`. It sets up only the toolchains whose markers exist: Node LTS; uv; PHP from
+   `.php-version` or `composer.json` (8.5 if neither states one); Go from `go.mod`, plus a
+   pinned golangci-lint when a `.golangci.*` config exists; Flutter stable; Java 17 and a
+   signature-verified, pinned ktlint when `gradlew` exists. Rust, Composer and shellcheck come
+   with the runner. It installs dependencies with `session-start.sh`, then `ci-check.sh` runs
+   `check-file.sh` on every changed file. Lint findings fail the job; so does any file a
+   formatter changes, because it was committed unformatted. Android projects also run
+   `./gradlew lint`. Missing tools are reported as warnings. This also covers changes made by
+   hand or through Bash, which the PostToolUse hook never sees. Actions are pinned to commit
+   SHAs; update them deliberately.
 5. **Feedback**:
    - clean: exit 0, silent;
    - lint findings: exit 2, findings on stderr (first 60 lines) are shown to Claude, which
@@ -65,6 +71,7 @@ everything is project-level: nothing depends on `~/.claude`.
 | `.go` | `golangci-lint fmt` (if configured) or gofmt | `go vet`, golangci-lint (if `.golangci.*` exists) |
 | `.py .pyi` | `ruff format` | `ruff check` |
 | `.dart` | `dart format` | `flutter analyze` (Flutter packages) or `dart analyze --fatal-infos`, after `pub get` |
+| `.kt .kts` | `ktlint --format` | ktlint (rules and code style from `.editorconfig`) |
 | `.sh .bash` | none | shellcheck |
 
 ## Limits
@@ -83,7 +90,8 @@ everything is project-level: nothing depends on `~/.claude`.
   `node_modules/.bin`, `vendor/bin` and `.venv/bin`. Only use it in repositories you trust,
   the same as running `npm test`.
 - **Requirements**: bash 4.4+ and `jq` or `python3` (to read the hook input). Without
-  either, the hook reports that and skips checks.
+  either, the hook reports that and skips checks. `ci-check.sh` needs `jq` (preinstalled on
+  GitHub-hosted runners).
 - **Skill invocation** depends on Claude matching the skill description; `CLAUDE.md`
   instructs Claude to always apply it.
 
@@ -92,9 +100,10 @@ everything is project-level: nothing depends on `~/.claude`.
 Three changes, in this order:
 
 1. **Reference file**: create `.claude/skills/code-standards/references/<lang>.md` with a
-   `Verified: YYYY-MM-DD` line, a version/source table, and exactly these sections:
+   `Verified: YYYY-MM-DD` line, a version/source table, and these sections in this order:
    `## Tooling`, `## Project Layout`, `## Naming`, `## Security Specifics`, `## Testing`,
-   `## Checklist`. Verify versions against official sources, not memory.
+   `## Checklist`. Leave out a section that would only repeat the core rules. Verify versions
+   against official sources, not memory.
 2. **Routing entry**: add one row to the Routing Table in `SKILL.md` (project marker, file
    extensions, link to the reference). Mention the language in the skill `description` if it
    should trigger the skill on its own.
@@ -133,5 +142,7 @@ git remote remove standards
   own settings; do not overwrite them.
 - `CLAUDE.md`: compare with the template and merge the shared sections by hand; keep the
   project's `Project-Specific Notes`.
+- `.gitattributes` and `.gitignore`: merge the template's entries by hand if the project has
+  its own.
 - Review the diff (`git diff --staged`), then commit:
   `chore(standards): sync code-standards from template`.

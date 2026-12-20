@@ -376,6 +376,20 @@ check_dart() {
   fi
 }
 
+check_kotlin() {
+  local gradle_dir ktlint
+  gradle_dir="$(find_up_any "$file_dir" settings.gradle.kts settings.gradle || true)"
+  gradle_dir="$(dirname -- "${gradle_dir:-${project_root}/.}")"
+
+  # ktlint reads its code style from the nearest .editorconfig; --format fixes what it can
+  # and exits non-zero for the violations that remain.
+  if ktlint="$(resolve_tool ktlint .tools/bin "$gradle_dir" "$project_root")"; then
+    run_step lint "ktlint" "$file_dir" "$ktlint" --format --relative "$file"
+  else
+    warn_missing_tool "ktlint" "format and lint skipped (see the Kotlin reference for the pinned install)"
+  fi
+}
+
 check_shell() {
   local shellcheck
   if shellcheck="$(command -v shellcheck 2>/dev/null)"; then
@@ -469,6 +483,7 @@ main() {
     *.go) check_go ;;
     *.py | *.pyi) check_python ;;
     *.dart) check_dart ;;
+    *.kt | *.kts) check_kotlin ;;
     *.sh | *.bash) check_shell ;;
     *) return 0 ;;
   esac

@@ -6,7 +6,7 @@ Verified: 2026-10-12
 | --- | --- | --- |
 | Go | 1.27 (1.27.2) | https://go.dev/doc/devel/release |
 | gofmt / goimports | bundled / `golang.org/x/tools` | https://pkg.go.dev/cmd/gofmt |
-| golangci-lint | v2.14 (config `version: "2"`) | https://golangci-lint.run/docs/configuration/ |
+| golangci-lint | v2.16 (config `version: "2"`; the template CI pins v2.16.0) | https://golangci-lint.run/docs/configuration/ |
 | Module layout | official guide | https://go.dev/doc/modules/layout |
 | Error wrapping | `%w`, `errors.Is/As` | https://go.dev/blog/go1.13-errors |
 
@@ -53,10 +53,6 @@ Follow https://go.dev/doc/modules/layout:
 - No `pkg/`, `src/` or `utils/` catch-all directories; name packages by what they provide.
 - One module per repository unless there is a strong reason for more.
 
-## Naming
-
-No rules beyond the core rules.
-
 ## Security Specifics
 
 - Wrap errors with `%w` and context; map internal errors to a public code at the handler.
@@ -67,10 +63,6 @@ No rules beyond the core rules.
 - HTTP servers set `ReadHeaderTimeout`, `ReadTimeout`, `WriteTimeout`; bodies limited with
   `http.MaxBytesReader`.
 - Tokens from `crypto/rand`.
-
-## Testing
-
-No rules beyond the core rules.
 
 ## Checklist
 

@@ -1,7 +1,7 @@
 ---
 name: code-standards
-description: Project coding standards for every language in this repository (PHP, JavaScript/TypeScript, React Native/Expo, Rust, Go, Python, Dart/Flutter). Apply before writing, editing, refactoring or reviewing any source file, config file or test. Covers security rules, naming, string-literal language, tooling, project layout and per-language checklists.
-when_to_use: Use whenever code is written or changed, a new project or module is scaffolded, dependencies or linters are configured, or code is reviewed. Use instead of searching the web for PSR-4, PER Coding Style, ESM, TypeScript strict, Next.js, Tailwind, Expo, React Native, Flutter, Effective Dart, rustfmt, clippy, gofmt, golangci-lint, ruff or pyproject conventions.
+description: Project coding standards for every language in this repository (PHP, JavaScript/TypeScript, React Native/Expo, Rust, Go, Python, Dart/Flutter, Kotlin/Android). Apply before writing, editing, refactoring or reviewing any source file, config file or test. Covers security rules, naming, string-literal language, tooling, project layout and per-language checklists.
+when_to_use: Use whenever code is written or changed, a new project or module is scaffolded, dependencies or linters are configured, or code is reviewed. Use instead of searching the web for PSR-4, PER Coding Style, ESM, TypeScript strict, Next.js, Tailwind, Expo, React Native, Flutter, Effective Dart, rustfmt, clippy, gofmt, golangci-lint, ruff, pyproject, Kotlin, ktlint, Android Lint or Gradle conventions.
 ---
 
 # Code Standards
@@ -14,9 +14,10 @@ official formatter/linter defaults and tell the user about the gap.
 
 1. **Detect the language** of the file you are about to touch using the routing table.
 2. **Read the matching reference once per session**, before the first write in that language.
-3. **Make file changes with Edit/Write**, never with Bash (`sed`, heredocs, `echo >`), so the
+3. **Test first**: write the failing test before the implementation.
+4. **Make file changes with Edit/Write**, never with Bash (`sed`, heredocs, `echo >`), so the
    PostToolUse hook can format and lint the file.
-4. **Run the reference Checklist** before declaring the task done.
+5. **Run the reference Checklist** before declaring the task done.
 
 ## Routing Table
 
@@ -29,6 +30,7 @@ official formatter/linter defaults and tell the user about the gap.
 | `go.mod` | `.go` | [references/go.md](references/go.md) |
 | `pyproject.toml` | `.py` `.pyi` | [references/python.md](references/python.md) |
 | `pubspec.yaml` | `.dart` | [references/dart.md](references/dart.md) |
+| `settings.gradle.kts`, `build.gradle.kts` | `.kt` `.kts` | [references/kotlin.md](references/kotlin.md) |
 
 - In a monorepo, the nearest marker above the file decides.
 - A new project with no marker yet: create the marker first, as the reference describes.
@@ -60,6 +62,18 @@ official formatter/linter defaults and tell the user about the gap.
 ### Code Shape
 
 - Minimal and clean: no speculative abstraction, no unused parameters, no dead code.
+
+### HTML
+
+- `<body>` holds only `<header>`, `<main>` and `<footer>`; all page content lives inside
+  `<main>`. This applies to templates and components that render a full page.
+
+### Target Platform
+
+- Projects target Windows even when developed on Linux, and so do the project's own build and
+  run commands. Build paths with the language's path API, never with hardcoded `/` or `\`;
+  do not assume a POSIX shell, case-sensitive file names or LF line endings at runtime.
+  Line endings in the repo are fixed by `.gitattributes`.
 
 ### Language of Code and Strings
 

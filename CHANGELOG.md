@@ -7,12 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Kotlin/Android reference (`references/kotlin.md`): ktlint 2.0 for formatting and lint, Android Lint with warnings as errors, Android security rules. detekt is deferred until 2.0 is stable.
+- `check-file.sh` formats and lints `.kt`/`.kts` with ktlint; CI sets up Java 17, validates the Gradle wrapper, installs a pinned, signature-verified ktlint and runs `./gradlew lint` for Android projects.
+- CI installs a pinned golangci-lint (v2.16.0) when a `.golangci.*` config exists, so the Go lint is enforced instead of only warned about.
+- Core rules for HTML structure (`<body>` holds only `<header>`, `<main>`, `<footer>`) and for Windows as a target platform; `.gitattributes` normalizes line endings.
+- `.gitignore` entries for Gradle/Kotlin and for project-scoped tool binaries in `.tools/`.
+- Test-first rule: write the failing test before the implementation.
+
+### Fixed
+
+- The ESLint example now enforces `type` aliases (`consistent-type-definitions`), matching the JavaScript reference; the stylistic preset alone preferred `interface`.
+- `session-start.sh` installs npm dependencies with `npm ci`, as the JavaScript reference says, so the committed lockfile is not rewritten.
+- CI reads the PHP version from `.php-version` or `composer.json` instead of always using 8.5.
+
 ### Changed
 
+- The code-block rule moved to Response Format in `CLAUDE.md`; test-first now sits in the skill workflow with the other coding rules.
+- References leave out sections that would only repeat the core rules.
 - Instruction files (`CLAUDE.md`, `SKILL.md`, `references/*.md`) trimmed to project decisions and facts the model cannot know; rules the model already knows or that a tool enforces were removed.
 - Shared rules now live once in the `code-standards` skill; `CLAUDE.md` points to it.
 - Response Format no longer forbids raising risks or a clearly better approach; it only rules out unrequested out-of-scope features and next-steps lists.
-
-### Added
-
-- Test-first rule in `CLAUDE.md`: write the failing test before the implementation.

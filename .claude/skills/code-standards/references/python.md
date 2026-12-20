@@ -73,20 +73,12 @@ addopts = ["--strict-markers", "--strict-config"]
 - `src/` layout (`src/<project_name>/`), tests in `tests/`.
 - Entry points via `[project.scripts]`, not ad-hoc scripts on `PATH`.
 
-## Naming
-
-No rules beyond the core rules.
-
 ## Security Specifics
 
 - Parse external data into typed models (`pydantic`, or `attrs` with validators) at the
   boundary; settings via `pydantic-settings`, validated at startup.
 - SQL via DB-API parameters (`cursor.execute("... WHERE id = %s", (user_id,))`) or an ORM.
 - Paths: `(root / name).resolve()`, then `resolved.is_relative_to(root.resolve())`.
-
-## Testing
-
-No rules beyond the core rules.
 
 ## Checklist
 
