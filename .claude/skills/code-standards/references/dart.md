@@ -84,10 +84,6 @@ android/  ios/              # platform projects (committed for Flutter)
 - State management: pick one per project (`provider`/`ChangeNotifier` per the architecture
   guide, or Riverpod / Bloc if already chosen) and use it consistently.
 
-## Naming
-
-No rules beyond the core rules.
-
 ## Security Specifics
 
 - Values passed with `--dart-define` / `--dart-define-from-file` are compiled into the app and

@@ -46,6 +46,26 @@ jobs:
           has 'pubspec.yaml' '*/pubspec.yaml' && echo "dart=true" >> "$GITHUB_OUTPUT"
           gomod="$(git ls-files -- 'go.mod' '*/go.mod' | head -n 1)"
           [ -n "$gomod" ] && echo "gomod=$gomod" >> "$GITHUB_OUTPUT"
+          has '.golangci.yml' '.golangci.yaml' '.golangci.toml' '.golangci.json' \
+            '*/.golangci.yml' '*/.golangci.yaml' '*/.golangci.toml' '*/.golangci.json' \
+            && echo "golangci=true" >> "$GITHUB_OUTPUT"
+          gradlew="$(git ls-files -- 'gradlew' '*/gradlew' | head -n 1)"
+          if [ -n "$gradlew" ]; then
+            echo "gradle_dir=$(dirname -- "$gradlew")" >> "$GITHUB_OUTPUT"
+            android_build="$(git ls-files -z -- '*.gradle.kts' '*.gradle' \
+              | xargs -0 -r grep -lE 'com\.android\.(application|library)' || true)"
+            [ -n "$android_build" ] && echo "android=true" >> "$GITHUB_OUTPUT"
+          fi
+          # PHP version: .php-version, then composer.json config.platform.php or require.php.
+          php_version=""
+          if [ -f .php-version ]; then
+            php_version="$(grep -oE '^[0-9]+\.[0-9]+' .php-version || true)"
+          elif [ -f composer.json ]; then
+            php_version="$(jq -r '.config.platform.php // .require.php // empty' composer.json \
+              | grep -oE '[0-9]+\.[0-9]+' || true)"
+          fi
+          php_version="${php_version%%$'\n'*}"
+          echo "php_version=${php_version:-8.5}" >> "$GITHUB_OUTPUT"
           exit 0
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -59,7 +79,7 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         if: steps.detect.outputs.php == 'true'
         with:
-          php-version: '8.5'
+          php-version: ${{ steps.detect.outputs.php_version }}
           tools: composer
 
       - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -67,10 +87,45 @@ jobs:
         with:
           go-version-file: ${{ steps.detect.outputs.gomod }}
 
+      - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+        if: steps.detect.outputs.gomod != '' && steps.detect.outputs.golangci == 'true'
+        with:
+          version: v2.16.0
+          install-only: true
+
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         if: steps.detect.outputs.dart == 'true'
         with:
           channel: stable
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.detect.outputs.gradle_dir != ''
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        if: steps.detect.outputs.gradle_dir != ''
+
+      - name: Install ktlint (pinned, signature-verified)
+        if: steps.detect.outputs.gradle_dir != ''
+        env:
+          KTLINT_VERSION: 2.0.0
+          # ktlint 2.x release signing key, as published in the ktlint install docs.
+          KTLINT_KEY_FINGERPRINT: 0F631C1DD2A656869B1F47350FDF10E71780F7FD
+        run: |
+          bin_dir="${RUNNER_TEMP}/ktlint/bin"
+          mkdir -p "$bin_dir"
+          cd "${RUNNER_TEMP}/ktlint"
+          base="https://github.com/ktlint/ktlint/releases/download/${KTLINT_VERSION}"
+          curl -sSfL -o ktlint "${base}/ktlint"
+          curl -sSfL -o ktlint.asc "${base}/ktlint.asc"
+          curl -sSf "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x${KTLINT_KEY_FINGERPRINT}" \
+            | gpg --batch --import
+          gpg --batch --status-file gpg-status --verify ktlint.asc ktlint
+          grep -qE "^\[GNUPG:\] VALIDSIG .*${KTLINT_KEY_FINGERPRINT}" gpg-status
+          install -m 0755 ktlint "${bin_dir}/ktlint"
+          echo "$bin_dir" >> "$GITHUB_PATH"
 
       - name: Install project dependencies
         env:
@@ -81,3 +136,8 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: bash .claude/hooks/ci-check.sh "$BASE_SHA"
+
+      - name: Android Lint
+        if: steps.detect.outputs.android == 'true'
+        working-directory: ${{ steps.detect.outputs.gradle_dir }}
+        run: ./gradlew --no-daemon lint

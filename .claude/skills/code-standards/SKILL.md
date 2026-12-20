@@ -1,7 +1,7 @@
 ---
 name: code-standards
-description: Project coding standards for every language in this repository (PHP, JavaScript/TypeScript, React Native/Expo, Rust, Go, Python, Dart/Flutter). Apply before writing, editing, refactoring or reviewing any source file, config file or test. Covers security rules, naming, string-literal language, tooling, project layout and per-language checklists.
-when_to_use: Use whenever code is written or changed, a new project or module is scaffolded, dependencies or linters are configured, or code is reviewed. Use instead of searching the web for PSR-4, PER Coding Style, ESM, TypeScript strict, Next.js, Tailwind, Expo, React Native, Flutter, Effective Dart, rustfmt, clippy, gofmt, golangci-lint, ruff or pyproject conventions.
+description: Project coding standards for every language in this repository (PHP, JavaScript/TypeScript, React Native/Expo, Rust, Go, Python, Dart/Flutter, Kotlin/Android). Apply before writing, editing, refactoring or reviewing any source file, config file or test. Covers security rules, naming, string-literal language, tooling, project layout and per-language checklists.
+when_to_use: Use whenever code is written or changed, a new project or module is scaffolded, dependencies or linters are configured, or code is reviewed. Use instead of searching the web for PSR-4, PER Coding Style, ESM, TypeScript strict, Next.js, Tailwind, Expo, React Native, Flutter, Effective Dart, rustfmt, clippy, gofmt, golangci-lint, ruff, pyproject, Kotlin, ktlint, Android Lint or Gradle conventions.
 ---
 
 # Code Standards
@@ -10,13 +10,15 @@ These rules are authoritative for this project. Do not search the web for the
 standards covered here. If a reference is silent on a point, follow the language's
 official formatter/linter defaults and tell the user about the gap.
 
-## Workflow
+## Done Means
 
-1. **Detect the language** of the file you are about to touch using the routing table.
-2. **Read the matching reference once per session**, before the first write in that language.
-3. **Make file changes with Edit/Write**, never with Bash (`sed`, heredocs, `echo >`), so the
-   PostToolUse hook can format and lint the file.
-4. **Run the reference Checklist** before declaring the task done.
+- The code follows the reference for its language (routing table below) and the Core Rules.
+- A failing test existed before the implementation. CI warns when source changes without a
+  test change.
+- Files were changed with Edit/Write, not through Bash, so the PostToolUse hook checked them.
+  Its findings are fixed, not suppressed without a stated reason; where a tool was missing,
+  the reference Checklist was applied by hand and a project-scoped install was offered.
+- The reference Checklist passes.
 
 ## Routing Table
 
@@ -29,6 +31,7 @@ official formatter/linter defaults and tell the user about the gap.
 | `go.mod` | `.go` | [references/go.md](references/go.md) |
 | `pyproject.toml` | `.py` `.pyi` | [references/python.md](references/python.md) |
 | `pubspec.yaml` | `.dart` | [references/dart.md](references/dart.md) |
+| `settings.gradle.kts`, `build.gradle.kts` | `.kt` `.kts` | [references/kotlin.md](references/kotlin.md) |
 
 - In a monorepo, the nearest marker above the file decides.
 - A new project with no marker yet: create the marker first, as the reference describes.
@@ -61,6 +64,20 @@ official formatter/linter defaults and tell the user about the gap.
 
 - Minimal and clean: no speculative abstraction, no unused parameters, no dead code.
 
+### HTML
+
+- `<body>` holds only `<header>`, `<main>` and `<footer>`; all page content lives inside
+  `<main>`. This applies to templates and components that render a full page. The hook
+  checks complete `.html` files. Also allowed directly in `<body>`: `<script>` and modal
+  containers (`<template>`, `<dialog>`).
+
+### Target Platform
+
+- Projects target Windows even when developed on Linux, and so do the project's own build and
+  run commands. Build paths with the language's path API, never with hardcoded `/` or `\`;
+  do not assume a POSIX shell, case-sensitive file names or LF line endings at runtime.
+  Line endings in the repo are fixed by `.gitattributes`.
+
 ### Language of Code and Strings
 
 - Everything outside string literals is English: identifiers, comments, docstrings,
@@ -81,19 +98,10 @@ official formatter/linter defaults and tell the user about the gap.
 - Install dependencies project-scoped (`node_modules`, `.venv`, `vendor`, Cargo/Go module
   cache per project). Never install globally unless it is a genuine system-wide requirement,
   and then say so explicitly.
-- Check tools with `command -v <tool>` before relying on them.
 - Never hardcode absolute home paths; derive from `$HOME`.
 
 ### Versioning
 
-- Conventional Commits; Semantic Versioning for releases.
+- Conventional Commits (CI fails on a non-conventional commit subject); Semantic Versioning
+  for releases.
 - User-visible changes go under `## [Unreleased]` in `CHANGELOG.md`.
-
-## Hook Contract
-
-`.claude/hooks/check-file.sh` runs after every Edit/Write:
-
-- Formatters rewrite the file in place. Re-read the file before the next edit if needed.
-- Lint findings are sent back to you: fix them, do not suppress them without a stated reason.
-- If a tool is missing, you get a one-time warning. Then apply the reference Checklist
-  manually, and offer to install the tool project-scoped. Never install it globally.

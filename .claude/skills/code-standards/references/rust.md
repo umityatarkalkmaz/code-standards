@@ -56,10 +56,6 @@ dbg_macro = "warn"
   testable.
 - Workspaces for multiple crates: root `Cargo.toml` with `[workspace]`, crates under `crates/`.
 
-## Naming
-
-No rules beyond the core rules.
-
 ## Security Specifics
 
 - **`unsafe` is forbidden by default** (`unsafe_code = "forbid"`). It is allowed only when
@@ -84,10 +80,6 @@ No rules beyond the core rules.
 - Paths: `canonicalize()`, then `starts_with(root)`.
 - `checked_*`/`saturating_*` arithmetic on untrusted values.
 - Secrets from `std::env::var`, wrapped in a type that does not `Debug`-print them (`secrecy`).
-
-## Testing
-
-No rules beyond the core rules.
 
 ## Checklist
 

@@ -159,7 +159,7 @@ test_missing_tool_warning() {
 
   run_check_hook "${PROJECT_DIR}/src/clean.py" "../../evil" PATH="$restricted"
   expect "ignores an unsafe session id for state files" 0 '"systemMessage"'
-  if find "$STATE_TMP" -name evil 2>/dev/null | grep -q .; then
+  if [[ -n "$(find "$STATE_TMP" -name evil 2>/dev/null)" ]]; then
     fail "unsafe session id created a state file"
   fi
 }
@@ -242,6 +242,35 @@ test_dart() {
   expect_file_contains "dart: formats the file in place" "${PROJECT_DIR}/dartpkg/lib/a.dart" 'int fetchId() {'
 }
 
+test_kotlin() {
+  write_file "${PROJECT_DIR}/kt/settings.gradle.kts" 'rootProject.name = "kt"\n'
+  write_file "${PROJECT_DIR}/kt/Fetch.kt" 'fun fetchId( ): Int {\n    return 1\n}\n'
+  if ! have ktlint; then
+    run_check_hook "${PROJECT_DIR}/kt/Fetch.kt" "kotlin-missing"
+    expect "kotlin: warns when ktlint is missing" 0 "ktlint not installed"
+    skip "kotlin format and lint" ktlint
+    return 0
+  fi
+  run_check_hook "${PROJECT_DIR}/kt/Fetch.kt"
+  expect_file_contains "kotlin: formats the file in place" "${PROJECT_DIR}/kt/Fetch.kt" 'fun fetchId(): Int {'
+}
+
+test_html() {
+  have python3 || {
+    skip "html structure" python3
+    return 0
+  }
+  write_file "${PROJECT_DIR}/web/bad.html" \
+    '<!doctype html>\n<html><head><title>x</title></head>\n<body>\n<div>stray</div>\n<main><p>ok</p></main>\n</body></html>\n'
+  run_check_hook "${PROJECT_DIR}/web/bad.html"
+  expect "html: reports content outside header/main/footer" 2 "" "<div> directly inside <body>"
+
+  write_file "${PROJECT_DIR}/web/good.html" \
+    '<!doctype html>\n<html><head><meta charset="utf-8"></head>\n<body>\n<header><nav>n</nav></header>\n<main><img src="a.png" alt=""><br><p>ok</p></main>\n<footer>f</footer>\n<dialog id="confirm"><p>Sure?</p></dialog>\n<template id="row"><li>r</li></template>\n<script src="app.js"></script>\n</body></html>\n'
+  run_check_hook "${PROJECT_DIR}/web/good.html"
+  expect "html: header, main, footer, dialog, template and script pass" 0 ""
+}
+
 # ------------------------------------------------------------- session start hook
 
 test_session_start() {
@@ -287,6 +316,8 @@ main() {
   test_javascript
   test_shell
   test_dart
+  test_kotlin
+  test_html
   test_session_start
   printf '\n%d passed, %d failed, %d skipped\n' "$passed" "$failed" "$skipped"
   ((failed == 0))

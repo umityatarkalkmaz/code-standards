@@ -72,7 +72,7 @@ install_node() {
     rel="$(relative_dir "$dir")"
     if [[ -f "${dir}/package-lock.json" ]]; then
       if command -v npm >/dev/null 2>&1; then
-        run_install "npm (${rel})" "$dir" npm install --no-audit --no-fund
+        run_install "npm (${rel})" "$dir" npm ci --no-audit --no-fund
       else
         note_missing npm
       fi

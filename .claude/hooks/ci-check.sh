@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # CI entry point: runs check-file.sh on every changed file, exactly as Claude Code does
 # after Edit/Write, then fails if any formatter changed a file (code was committed
-# unformatted) or any linter reported findings.
+# unformatted) or any linter reported findings. With a base commit it also fails on
+# commits that are not Conventional Commits and warns when source changed without tests.
 #
 # Usage: ci-check.sh [base-commit]
 #   With a base commit, checks files changed between it and HEAD; without one, checks
@@ -78,6 +79,81 @@ if ((checked > 0)) && ! git -C "$REPO_ROOT" diff --quiet -- "${checked_paths[@]}
   printf '::error::Some files are not formatted. Run the formatters locally and commit the result.\n'
 fi
 
-printf 'ci-check: %d files checked, %d with findings, formatting %s\n' \
-  "$checked" "$findings" "$([[ $unformatted -eq 0 ]] && echo clean || echo changed)"
-((findings == 0 && unformatted == 0))
+# ---------------------------------------------------------------- process checks
+# These need a base commit: they look at the commits and files of this change only.
+
+readonly COMMIT_PATTERN='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9._/-]+\))?!?: [^ ].*'
+
+# Conventional Commits: every non-merge commit by a person needs a conventional subject.
+check_commit_messages() {
+  local bad=0 sha email subject
+  while IFS=$'\t' read -r sha email subject; do
+    [[ -n "$sha" ]] || continue
+    [[ "$email" == *"[bot]"* ]] && continue
+    if [[ ! "$subject" =~ $COMMIT_PATTERN ]]; then
+      bad=$((bad + 1))
+      printf '::error::Commit %s is not a Conventional Commit: %s\n' "${sha:0:7}" "$subject"
+    fi
+  done < <(git -C "$REPO_ROOT" log --no-merges --format='%H%x09%ae%x09%s' "${base}..HEAD")
+  ((bad == 0))
+}
+
+is_test_path() {
+  local path="$1" name
+  name="${path##*/}"
+  case "/${path}" in
+    */test/* | */tests/* | */__tests__/* | */spec/* | */androidTest/* | */integration_test/*)
+      return 0
+      ;;
+  esac
+  case "$name" in
+    *_test.go | *.test.* | *.spec.* | test_*.py | *_test.py | *_test.dart | *Test.kt | *Tests.kt \
+      | *Test.php)
+      return 0
+      ;;
+  esac
+  return 1
+}
+
+is_source_path() {
+  local path="$1"
+  case "/${path}" in
+    */.claude/* | */.github/* | *.config.* | *.gradle.kts | */build.rs) return 1 ;;
+  esac
+  case "$path" in
+    *.php | *.js | *.mjs | *.cjs | *.jsx | *.ts | *.mts | *.cts | *.tsx | *.rs | *.go | *.py \
+      | *.dart | *.kt) return 0 ;;
+  esac
+  return 1
+}
+
+# Test-first: warn (never fail) when source files changed but no test did. Rust keeps unit
+# tests in the source file, so a changed .rs file that adds a #[test] counts as a test change.
+warn_missing_tests() {
+  local path source_changed=0 test_changed=0
+  for path in "${checked_paths[@]}"; do
+    if is_test_path "$path"; then
+      test_changed=1
+    elif is_source_path "$path"; then
+      source_changed=1
+      if [[ "$path" == *.rs ]] && grep -qE '^\+.*#\[(tokio::)?test\]' \
+        < <(git -C "$REPO_ROOT" diff "$base" HEAD -- "$path"); then
+        test_changed=1
+      fi
+    fi
+  done
+  if ((source_changed == 1 && test_changed == 0)); then
+    printf '::warning::Source files changed without any test change (test-first rule).\n'
+  fi
+}
+
+commits_ok=1
+if [[ -n "$base" ]]; then
+  check_commit_messages || commits_ok=0
+  ((checked == 0)) || warn_missing_tests
+fi
+
+printf 'ci-check: %d files checked, %d with findings, formatting %s, commits %s\n' \
+  "$checked" "$findings" "$([[ $unformatted -eq 0 ]] && echo clean || echo changed)" \
+  "$([[ $commits_ok -eq 1 ]] && echo ok || echo invalid)"
+((findings == 0 && unformatted == 0 && commits_ok == 1))

@@ -64,6 +64,10 @@ export default defineConfig(
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
+    rules: {
+      // The stylistic preset defaults to "interface"; this project prefers type aliases.
+      "@typescript-eslint/consistent-type-definitions": ["error", "type"],
+    },
   },
 );
 ```
@@ -79,7 +83,8 @@ export default defineConfig(
   `.cjs` only for a third-party config that cannot load ESM. Expo / React Native apps keep ESM
   syntax in source but do not set `"type": "module"`; see [react-native.md](react-native.md).
 - Use the `node:` prefix for built-ins: `import { readFile } from "node:fs/promises";`.
-- Next.js: modules under `lib/server/` import `server-only`.
+- Next.js: modules under `lib/server/` import `server-only`. The root `app/layout.tsx` follows
+  the core HTML rule: `<body>` renders the header, `<main>{children}</main>` and the footer.
 - **Tailwind CSS 4**: configure in CSS, not `tailwind.config.js`:
 
 ```css
@@ -97,7 +102,8 @@ export default defineConfig(
 
 - File names: `kebab-case.ts` for modules; React components `PascalCase.tsx` or the project's
   existing convention; Next.js reserved files keep their names (`page.tsx`, `route.ts`).
-- Prefer `type` aliases for unions/objects; `interface` when declaration merging is intended.
+- Use `type` aliases for unions and objects (enforced by `consistent-type-definitions` above);
+  `interface` only when declaration merging is intended, with an inline disable and the reason.
 
 ## Security Specifics
 
