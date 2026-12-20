@@ -390,6 +390,70 @@ check_kotlin() {
   fi
 }
 
+# Core rule: <body> holds only <header>, <main> and <footer> (plus non-content <script>).
+# Checked for complete HTML files only; templates split across includes cannot be judged.
+check_html() {
+  local python_bin
+  if ! python_bin="$(command -v python3 2>/dev/null)"; then
+    warn_missing_tool "python3" "HTML structure check skipped"
+    return 0
+  fi
+  run_step lint "html structure" "$file_dir" "$python_bin" -I -c '
+import sys
+from html.parser import HTMLParser
+
+ALLOWED = {"header", "main", "footer", "script"}
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
+        "source", "track", "wbr"}
+
+
+class BodyChildren(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.in_body = False
+        self.depth = 0
+        self.problems = []
+
+    def report(self, what):
+        self.problems.append(f"line {self.getpos()[0]}: {what} directly inside <body>")
+
+    def handle_starttag(self, tag, attrs):
+        if not self.in_body:
+            self.in_body = tag == "body"
+            return
+        if self.depth == 0 and tag not in ALLOWED:
+            self.report(f"<{tag}>")
+        if tag not in VOID:
+            self.depth += 1
+
+    def handle_startendtag(self, tag, attrs):
+        if self.in_body and self.depth == 0 and tag not in ALLOWED:
+            self.report(f"<{tag}/>")
+
+    def handle_endtag(self, tag):
+        if not self.in_body or tag in VOID:
+            return
+        if tag == "body" and self.depth == 0:
+            self.in_body = False
+        elif self.depth > 0:
+            self.depth -= 1
+
+    def handle_data(self, data):
+        if self.in_body and self.depth == 0 and data.strip():
+            self.report("text")
+
+
+parser = BodyChildren()
+with open(sys.argv[1], encoding="utf-8", errors="replace") as handle:
+    parser.feed(handle.read())
+parser.close()
+if parser.problems:
+    print("\n".join(parser.problems))
+    print("<body> may only contain <header>, <main> and <footer>; put content inside <main>.")
+    sys.exit(1)
+' "$file"
+}
+
 check_shell() {
   local shellcheck
   if shellcheck="$(command -v shellcheck 2>/dev/null)"; then
@@ -484,6 +548,7 @@ main() {
     *.py | *.pyi) check_python ;;
     *.dart) check_dart ;;
     *.kt | *.kts) check_kotlin ;;
+    *.html | *.htm) check_html ;;
     *.sh | *.bash) check_shell ;;
     *) return 0 ;;
   esac

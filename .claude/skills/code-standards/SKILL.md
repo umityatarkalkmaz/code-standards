@@ -10,14 +10,15 @@ These rules are authoritative for this project. Do not search the web for the
 standards covered here. If a reference is silent on a point, follow the language's
 official formatter/linter defaults and tell the user about the gap.
 
-## Workflow
+## Done Means
 
-1. **Detect the language** of the file you are about to touch using the routing table.
-2. **Read the matching reference once per session**, before the first write in that language.
-3. **Test first**: write the failing test before the implementation.
-4. **Make file changes with Edit/Write**, never with Bash (`sed`, heredocs, `echo >`), so the
-   PostToolUse hook can format and lint the file.
-5. **Run the reference Checklist** before declaring the task done.
+- The code follows the reference for its language (routing table below) and the Core Rules.
+- A failing test existed before the implementation. CI warns when source changes without a
+  test change.
+- Files were changed with Edit/Write, not through Bash, so the PostToolUse hook checked them.
+  Its findings are fixed, not suppressed without a stated reason; where a tool was missing,
+  the reference Checklist was applied by hand and a project-scoped install was offered.
+- The reference Checklist passes.
 
 ## Routing Table
 
@@ -66,7 +67,8 @@ official formatter/linter defaults and tell the user about the gap.
 ### HTML
 
 - `<body>` holds only `<header>`, `<main>` and `<footer>`; all page content lives inside
-  `<main>`. This applies to templates and components that render a full page.
+  `<main>`. This applies to templates and components that render a full page. The hook
+  checks complete `.html` files; `<script>` is the only other element it accepts.
 
 ### Target Platform
 
@@ -95,19 +97,10 @@ official formatter/linter defaults and tell the user about the gap.
 - Install dependencies project-scoped (`node_modules`, `.venv`, `vendor`, Cargo/Go module
   cache per project). Never install globally unless it is a genuine system-wide requirement,
   and then say so explicitly.
-- Check tools with `command -v <tool>` before relying on them.
 - Never hardcode absolute home paths; derive from `$HOME`.
 
 ### Versioning
 
-- Conventional Commits; Semantic Versioning for releases.
+- Conventional Commits (CI fails on a non-conventional commit subject); Semantic Versioning
+  for releases.
 - User-visible changes go under `## [Unreleased]` in `CHANGELOG.md`.
-
-## Hook Contract
-
-`.claude/hooks/check-file.sh` runs after every Edit/Write:
-
-- Formatters rewrite the file in place. Re-read the file before the next edit if needed.
-- Lint findings are sent back to you: fix them, do not suppress them without a stated reason.
-- If a tool is missing, you get a one-time warning. Then apply the reference Checklist
-  manually, and offer to install the tool project-scoped. Never install it globally.

@@ -14,7 +14,7 @@ everything is project-level: nothing depends on `~/.claude`.
 | `.claude/skills/code-standards/references/<lang>.md` | Per-language standards, loaded on demand. |
 | `.claude/hooks/check-file.sh` | PostToolUse hook: formats and lints each written file. |
 | `.claude/hooks/session-start.sh` | SessionStart hook (web only): installs project dependencies from lockfiles. |
-| `.claude/hooks/ci-check.sh` | CI entry point: runs `check-file.sh` on changed files and fails on findings or unformatted files. |
+| `.claude/hooks/ci-check.sh` | CI entry point: runs `check-file.sh` on changed files and fails on findings, unformatted files or non-conventional commits; warns on source changes without tests. |
 | `.github/workflows/code-standards.yml` | GitHub Actions: hook tests, then the standards check on changed files. |
 | `.claude/hooks/tests/test-hooks.sh` | Regression tests for both hooks (`bash .claude/hooks/tests/test-hooks.sh`). |
 | `.claude/settings.json` | Registers both hooks. Contains no permission changes. |
@@ -52,7 +52,9 @@ everything is project-level: nothing depends on `~/.claude`.
    with the runner. It installs dependencies with `session-start.sh`, then `ci-check.sh` runs
    `check-file.sh` on every changed file. Lint findings fail the job; so does any file a
    formatter changes, because it was committed unformatted. Android projects also run
-   `./gradlew lint`. Missing tools are reported as warnings. This also covers changes made by
+   `./gradlew lint`. On a pull request or push, every non-merge commit by a person must have
+   a Conventional Commit subject (bots are skipped), and a warning is shown when source files
+   changed without any test change. Missing tools are reported as warnings. This also covers changes made by
    hand or through Bash, which the PostToolUse hook never sees. Actions are pinned to commit
    SHAs; update them deliberately.
 5. **Feedback**:
@@ -72,6 +74,7 @@ everything is project-level: nothing depends on `~/.claude`.
 | `.py .pyi` | `ruff format` | `ruff check` |
 | `.dart` | `dart format` | `flutter analyze` (Flutter packages) or `dart analyze --fatal-infos`, after `pub get` |
 | `.kt .kts` | `ktlint --format` | ktlint (rules and code style from `.editorconfig`) |
+| `.html .htm` | none | structure check: `<body>` holds only `<header>`, `<main>`, `<footer>` (and `<script>`) |
 | `.sh .bash` | none | shellcheck |
 
 ## Limits

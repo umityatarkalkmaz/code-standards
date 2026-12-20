@@ -255,6 +255,22 @@ test_kotlin() {
   expect_file_contains "kotlin: formats the file in place" "${PROJECT_DIR}/kt/Fetch.kt" 'fun fetchId(): Int {'
 }
 
+test_html() {
+  have python3 || {
+    skip "html structure" python3
+    return 0
+  }
+  write_file "${PROJECT_DIR}/web/bad.html" \
+    '<!doctype html>\n<html><head><title>x</title></head>\n<body>\n<div>stray</div>\n<main><p>ok</p></main>\n</body></html>\n'
+  run_check_hook "${PROJECT_DIR}/web/bad.html"
+  expect "html: reports content outside header/main/footer" 2 "" "<div> directly inside <body>"
+
+  write_file "${PROJECT_DIR}/web/good.html" \
+    '<!doctype html>\n<html><head><meta charset="utf-8"></head>\n<body>\n<header><nav>n</nav></header>\n<main><img src="a.png" alt=""><br><p>ok</p></main>\n<footer>f</footer>\n<script src="app.js"></script>\n</body></html>\n'
+  run_check_hook "${PROJECT_DIR}/web/good.html"
+  expect "html: header, main, footer and script pass" 0 ""
+}
+
 # ------------------------------------------------------------- session start hook
 
 test_session_start() {
@@ -301,6 +317,7 @@ main() {
   test_shell
   test_dart
   test_kotlin
+  test_html
   test_session_start
   printf '\n%d passed, %d failed, %d skipped\n' "$passed" "$failed" "$skipped"
   ((failed == 0))
