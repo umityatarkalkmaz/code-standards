@@ -390,7 +390,8 @@ check_kotlin() {
   fi
 }
 
-# Core rule: <body> holds only <header>, <main> and <footer> (plus non-content <script>).
+# Core rule: <body> holds only <header>, <main> and <footer>, plus <script> and modal
+# containers (<template>, <dialog>).
 # Checked for complete HTML files only; templates split across includes cannot be judged.
 check_html() {
   local python_bin
@@ -402,7 +403,7 @@ check_html() {
 import sys
 from html.parser import HTMLParser
 
-ALLOWED = {"header", "main", "footer", "script"}
+ALLOWED = {"header", "main", "footer", "script", "template", "dialog"}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
         "source", "track", "wbr"}
 
@@ -449,7 +450,8 @@ with open(sys.argv[1], encoding="utf-8", errors="replace") as handle:
 parser.close()
 if parser.problems:
     print("\n".join(parser.problems))
-    print("<body> may only contain <header>, <main> and <footer>; put content inside <main>.")
+    print("<body> may only contain <header>, <main>, <footer>, <script>, <template> and"
+          " <dialog>; put content inside <main>.")
     sys.exit(1)
 ' "$file"
 }

@@ -68,7 +68,8 @@ official formatter/linter defaults and tell the user about the gap.
 
 - `<body>` holds only `<header>`, `<main>` and `<footer>`; all page content lives inside
   `<main>`. This applies to templates and components that render a full page. The hook
-  checks complete `.html` files; `<script>` is the only other element it accepts.
+  checks complete `.html` files. Also allowed directly in `<body>`: `<script>` and modal
+  containers (`<template>`, `<dialog>`).
 
 ### Target Platform
 

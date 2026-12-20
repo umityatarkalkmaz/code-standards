@@ -74,7 +74,7 @@ everything is project-level: nothing depends on `~/.claude`.
 | `.py .pyi` | `ruff format` | `ruff check` |
 | `.dart` | `dart format` | `flutter analyze` (Flutter packages) or `dart analyze --fatal-infos`, after `pub get` |
 | `.kt .kts` | `ktlint --format` | ktlint (rules and code style from `.editorconfig`) |
-| `.html .htm` | none | structure check: `<body>` holds only `<header>`, `<main>`, `<footer>` (and `<script>`) |
+| `.html .htm` | none | structure check: `<body>` holds only `<header>`, `<main>`, `<footer>` (plus `<script>`, `<template>`, `<dialog>`) |
 | `.sh .bash` | none | shellcheck |
 
 ## Limits

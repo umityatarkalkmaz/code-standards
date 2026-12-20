@@ -266,9 +266,9 @@ test_html() {
   expect "html: reports content outside header/main/footer" 2 "" "<div> directly inside <body>"
 
   write_file "${PROJECT_DIR}/web/good.html" \
-    '<!doctype html>\n<html><head><meta charset="utf-8"></head>\n<body>\n<header><nav>n</nav></header>\n<main><img src="a.png" alt=""><br><p>ok</p></main>\n<footer>f</footer>\n<script src="app.js"></script>\n</body></html>\n'
+    '<!doctype html>\n<html><head><meta charset="utf-8"></head>\n<body>\n<header><nav>n</nav></header>\n<main><img src="a.png" alt=""><br><p>ok</p></main>\n<footer>f</footer>\n<dialog id="confirm"><p>Sure?</p></dialog>\n<template id="row"><li>r</li></template>\n<script src="app.js"></script>\n</body></html>\n'
   run_check_hook "${PROJECT_DIR}/web/good.html"
-  expect "html: header, main, footer and script pass" 0 ""
+  expect "html: header, main, footer, dialog, template and script pass" 0 ""
 }
 
 # ------------------------------------------------------------- session start hook
