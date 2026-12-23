@@ -1,24 +1,23 @@
 ---
 name: code-standards
-description: Project coding standards for every language in this repository (PHP, JavaScript/TypeScript, React Native/Expo, Rust, Go, Python, Dart/Flutter, Kotlin/Android). Apply before writing, editing, refactoring or reviewing any source file, config file or test. Covers security rules, naming, string-literal language, tooling, project layout and per-language checklists.
-when_to_use: Use whenever code is written or changed, a new project or module is scaffolded, dependencies or linters are configured, or code is reviewed. Use instead of searching the web for PSR-4, PER Coding Style, ESM, TypeScript strict, Next.js, Tailwind, Expo, React Native, Flutter, Effective Dart, rustfmt, clippy, gofmt, golangci-lint, ruff, pyproject, Kotlin, ktlint, Android Lint or Gradle conventions.
+description: Project coding standards for every language in this repository (PHP, JavaScript/TypeScript, React Native/Expo, Rust, Go, Python, Dart/Flutter, Kotlin/Android). Apply before writing, editing, refactoring or reviewing any source file, config file or test, and when scaffolding a project or configuring dependencies, linters or formatters.
 ---
 
 # Code Standards
 
-These rules are authoritative for this project. Do not search the web for the
-standards covered here. If a reference is silent on a point, follow the language's
-official formatter/linter defaults and tell the user about the gap.
+These rules are authoritative for this project; the conventions they cover need no web
+search. Where a reference is more specific than a Core Rule, follow the reference. Where both
+are silent, follow the language's official formatter/linter defaults and tell the user about
+the gap.
 
 ## Done Means
 
-- The code follows the reference for its language (routing table below) and the Core Rules.
+- The code follows the Core Rules and the reference for its language, and the reference's
+  Checklist passes.
 - A failing test existed before the implementation. CI warns when source changes without a
   test change.
 - Files were changed with Edit/Write, not through Bash, so the PostToolUse hook checked them.
-  Its findings are fixed, not suppressed without a stated reason; where a tool was missing,
-  the reference Checklist was applied by hand and a project-scoped install was offered.
-- The reference Checklist passes.
+  Its findings are fixed, not suppressed without a stated reason.
 
 ## Routing Table
 
@@ -49,7 +48,7 @@ official formatter/linter defaults and tell the user about the gap.
   command strings from input.
 - **Paths**: resolve to a canonical absolute path and verify it stays inside the allowed root.
   Reject symlinks that escape it.
-- **Output**: context-aware escaping (HTML, attribute, URL, JS). Never render raw user HTML.
+- **Output**: context-aware escaping (HTML, attribute, URL, JS). Never render unsanitized user HTML.
 - **Deserialization**: never deserialize untrusted data with formats that can execute code.
 - **Secrets**: never in code, tests, fixtures, logs or error messages. Read from env vars,
   list every variable in `.env.example`, keep `.env` gitignored.
@@ -59,6 +58,8 @@ official formatter/linter defaults and tell the user about the gap.
 
 - Functions and methods are **Action-Object**: `fetchUser`, `validateInput`, `parse_config`,
   `ParseHeader`. Use the language's casing convention.
+- Names that a language or framework fixes keep their form: constructors, conversions
+  (`as_str`), UI components (`UserCard`), `use…` hooks.
 
 ### Code Shape
 
@@ -66,39 +67,33 @@ official formatter/linter defaults and tell the user about the gap.
 
 ### HTML
 
-- `<body>` holds only `<header>`, `<main>` and `<footer>`; all page content lives inside
-  `<main>`. This applies to templates and components that render a full page. The hook
-  checks complete `.html` files. Also allowed directly in `<body>`: `<script>` and modal
-  containers (`<template>`, `<dialog>`).
+- `<body>` holds only `<header>`, `<main>` and `<footer>`, plus `<script>` and modal
+  containers (`<template>`, `<dialog>`). All page content lives inside `<main>`. This includes
+  templates and components that render a full page.
 
 ### Target Platform
 
 - Projects target Windows even when developed on Linux, and so do the project's own build and
-  run commands. Build paths with the language's path API, never with hardcoded `/` or `\`;
-  do not assume a POSIX shell, case-sensitive file names or LF line endings at runtime.
-  Line endings in the repo are fixed by `.gitattributes`.
+  run commands. Build paths with the language's path API, never with hardcoded `/` or `\`,
+  and get the home directory from the platform API, never from a hardcoded path. Do not assume
+  a POSIX shell, case-sensitive file names or LF line endings at runtime. Line endings in the
+  repo are fixed by `.gitattributes`.
 
-### Language of Code and Strings
+### Language of Strings
 
-- Everything outside string literals is English: identifiers, comments, docstrings,
-  commit messages, branch names.
-- **User-facing strings** (UI text, exported/downloadable output, validation feedback, any
-  message the end user sees) use the target user language, only when it is stated in the
-  prompt or in a `Target user language:` line in `CLAUDE.md`. Otherwise English.
-- **Strings the end user never sees** are English: thrown errors, logs, test names, assertion
-  messages, developer-facing CLI/debug output.
-- **Code-level string data** is English: object keys, enum values, config keys, CSS classes,
-  env var names.
-- If a thrown error can reach the end user, keep the internal message English and map it via
-  an error code to a separate user-facing string. Never surface the internal message.
-- English code containing target-language user-facing strings is not "mixed language".
+- **Strings the end user sees** (UI text, exported/downloadable output, validation feedback,
+  mobile permission texts) use the target user language when the prompt or a
+  `Target user language:` line in `CLAUDE.md` states it. Otherwise English.
+- **All other strings** are English: thrown errors, logs, test names, assertion messages,
+  developer-facing CLI output, object keys, enum values, config keys, CSS classes, env var names.
+- Never show an internal error message to the end user; map it via an error code to a separate
+  user-facing string.
 
 ### Dependencies and Tooling
 
-- Install dependencies project-scoped (`node_modules`, `.venv`, `vendor`, Cargo/Go module
-  cache per project). Never install globally unless it is a genuine system-wide requirement,
-  and then say so explicitly.
-- Never hardcode absolute home paths; derive from `$HOME`.
+- Install dependencies and dev tools project-scoped (`node_modules`, `.venv`, `vendor`,
+  `.tools`). Never install globally unless it is a genuine system-wide requirement, and then
+  say so explicitly.
 
 ### Versioning
 

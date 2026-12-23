@@ -23,7 +23,8 @@ Verified: 2026-10-12
 
 - Package manager: npm by default (lockfile `package-lock.json`, install with `npm ci`).
   If the project already uses pnpm or yarn, keep it. Never mix lockfiles.
-- `package.json` sets `"type": "module"` and `"engines": { "node": ">=24" }`.
+- `package.json` sets `"type": "module"` (not in Expo apps, see
+  [react-native.md](react-native.md)) and `"engines": { "node": ">=24" }`.
 - `tsconfig.json` (library / Node service; Next.js generates its own, then add the strict flags):
 
 ```json
@@ -65,7 +66,7 @@ export default defineConfig(
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     rules: {
-      // The stylistic preset defaults to "interface"; this project prefers type aliases.
+      // The stylistic preset defaults to "interface".
       "@typescript-eslint/consistent-type-definitions": ["error", "type"],
     },
   },
@@ -78,10 +79,9 @@ export default defineConfig(
 
 ## Project Layout
 
-- **ES Modules only** in new code: `import`/`export`, `"type": "module"`. No `require`,
-  `module.exports` or `__dirname` (use `import.meta.dirname` / `import.meta.filename`).
-  `.cjs` only for a third-party config that cannot load ESM. Expo / React Native apps keep ESM
-  syntax in source but do not set `"type": "module"`; see [react-native.md](react-native.md).
+- **ES Modules only** in new code. No `require`, `module.exports` or `__dirname` (use
+  `import.meta.dirname` / `import.meta.filename`). `.cjs` only for a third-party config that
+  cannot load ESM.
 - Use the `node:` prefix for built-ins: `import { readFile } from "node:fs/promises";`.
 - Next.js: modules under `lib/server/` import `server-only`. The root `app/layout.tsx` follows
   the core HTML rule: `<body>` renders the header, `<main>{children}</main>` and the footer.
@@ -102,8 +102,8 @@ export default defineConfig(
 
 - File names: `kebab-case.ts` for modules; React components `PascalCase.tsx` or the project's
   existing convention; Next.js reserved files keep their names (`page.tsx`, `route.ts`).
-- Use `type` aliases for unions and objects (enforced by `consistent-type-definitions` above);
-  `interface` only when declaration merging is intended, with an inline disable and the reason.
+- `interface` only when declaration merging is intended, with an inline ESLint disable and the
+  reason; `type` aliases otherwise.
 
 ## Security Specifics
 
@@ -120,5 +120,5 @@ export default defineConfig(
 
 ## Checklist
 
-- [ ] `npx tsc --noEmit` passes with `strict` and the extra strict flags.
+- [ ] `npx tsc --noEmit` passes.
 - [ ] `npx vitest run` passes.

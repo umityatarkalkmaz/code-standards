@@ -13,10 +13,8 @@ Verified: 2026-10-12
 
 ## Tooling
 
-- **Virtual environment per project** in `.venv/` (gitignored). Never `pip install` into the
-  system or user site-packages; never `sudo pip`.
-- uv manages Python, the venv and the lockfile. Install uv itself per the uv docs if missing;
-  then everything else is project-scoped:
+- uv manages Python, the project's `.venv/` (gitignored) and the lockfile. Install uv itself
+  per the uv docs if missing:
 
 ```bash
 uv init --package      # new project with src/ layout
@@ -25,7 +23,8 @@ uv add --dev ruff mypy pytest
 uv run pytest          # always run tools through the venv
 ```
 
-  Without uv: `python3 -m venv .venv` and `.venv/bin/pip install -e '.[dev]'`.
+  Without uv: create `.venv` with `python -m venv .venv`, activate it, then
+  `python -m pip install -e . --group dev` (pip 25.1+).
 - `pyproject.toml` is the single config file:
 
 ```toml
@@ -84,4 +83,3 @@ addopts = ["--strict-markers", "--strict-config"]
 
 - [ ] `uv run mypy src` passes in strict mode.
 - [ ] `uv run pytest` passes.
-- [ ] `pyproject.toml` is the only config file.

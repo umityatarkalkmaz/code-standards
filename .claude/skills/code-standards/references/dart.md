@@ -16,7 +16,7 @@ Verified: 2026-10-12
 ## Tooling
 
 - Pin the Flutter SDK per project with FVM (`.fvmrc`, `fvm use 3.47.7`) or document the
-  version in `pubspec.yaml` `environment`. Do not rely on a global SDK version.
+  version in `pubspec.yaml` `environment`.
 
 ```yaml
 environment:
@@ -24,10 +24,7 @@ environment:
   flutter: ">=3.47.0"
 ```
 
-- Dependencies are project-scoped by design (`pubspec.yaml` + `pubspec.lock`). Add them with
-  `flutter pub add <pkg>` / `dart pub add <pkg>`; dev tools with `--dev`. Never
-  `dart pub global activate` a tool the project depends on; add it as a dev dependency and run
-  it with `dart run <tool>`.
+- Dev tools are dev dependencies run with `dart run <tool>`, not `dart pub global activate`.
 - **Analyzer**: `analysis_options.yaml` at the package root. Flutter apps include
   `flutter_lints`; pure Dart packages include `package:lints/recommended.yaml`:
 
@@ -96,8 +93,6 @@ android/  ios/              # platform projects (committed for Flutter)
   certificate pinning for high-risk APIs.
 - SQL via `sqflite`/`drift` bound arguments (`whereArgs`, variables).
 - File paths resolved under the app's documents/cache directory.
-- Permission purpose strings (`Info.plist`, `AndroidManifest.xml`) are user-facing (target
-  user language).
 
 ## Testing
 

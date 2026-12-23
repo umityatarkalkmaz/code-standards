@@ -19,12 +19,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Contradictions between rules: home directories come from the platform API instead of `$HOME` (projects target Windows); the PHP reference no longer allows building shell command strings with `escapeshellarg()`; the HTML output rule forbids unsanitized, not all, user HTML; errors and risks are exempt from the 5-line summary limit.
+- The Python setup without uv installs the `dev` dependency group (`--group dev`); the old `.[dev]` extra was not defined in the example `pyproject.toml`.
 - The ESLint example now enforces `type` aliases (`consistent-type-definitions`), matching the JavaScript reference; the stylistic preset alone preferred `interface`.
 - `session-start.sh` installs npm dependencies with `npm ci`, as the JavaScript reference says, so the committed lockfile is not rewritten.
 - CI reads the PHP version from `.php-version` or `composer.json` instead of always using 8.5.
 
 ### Changed
 
+- `CLAUDE.md`, the skill and the references no longer repeat each other: each rule lives in one file. The "English repository" rule is in `CLAUDE.md`, all coding rules are in the skill, and references hold only what is specific to their language.
+- A reference overrides a core rule where it is more specific. Names fixed by a language or framework (constructors, conversions, UI components, hooks) are exempt from Action-Object naming.
 - The code-block rule moved to Response Format in `CLAUDE.md`; test-first now sits in the skill workflow with the other coding rules.
 - References leave out sections that would only repeat the core rules.
 - The skill states what done means (acceptance criteria) instead of a step-by-step workflow; the Hook Contract section and the `command -v` instruction were removed.
