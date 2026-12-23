@@ -28,4 +28,5 @@ Fill in per project. Leave empty if not needed. Useful keys:
 Target user language: <e.g. Turkish>
 Stack: <languages, frameworks, runtime versions>
 Commands: <build / test / lint / run>
+Legacy code: <modernize first | requested change only>
 -->

@@ -65,6 +65,13 @@ the gap.
 
 - Minimal and clean: no speculative abstraction, no unused parameters, no dead code.
 
+### Legacy Code
+
+- When a task touches outdated code (an unsupported version, or patterns the reference
+  replaces), ask once before starting: modernize it first, or make only the requested change
+  and leave the rest as is? Record the answer as `Legacy code:` in `CLAUDE.md`; if that line
+  exists, follow it instead of asking.
+
 ### HTML
 
 - `<body>` holds only `<header>`, `<main>` and `<footer>`, plus `<script>` and modal

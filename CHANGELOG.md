@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI installs a pinned golangci-lint (v2.16.0) when a `.golangci.*` config exists, so the Go lint is enforced instead of only warned about.
 - Core rules for HTML structure (`<body>` holds only `<header>`, `<main>`, `<footer>`) and for Windows as a target platform; `.gitattributes` normalizes line endings.
 - `.gitignore` entries for Gradle/Kotlin and for project-scoped tool binaries in `.tools/`.
+- Legacy code rule: ask once per project whether to modernize outdated code first or make only the requested change; the answer is recorded as `Legacy code:` in `CLAUDE.md`.
 - Test-first rule: write the failing test before the implementation.
 - Rules that a script can check are now checks, not only text: CI fails on commits that are not Conventional Commits (bot commits are skipped), CI warns when source files change without a test change, and the hook checks that `<body>` in `.html` files holds only `<header>`, `<main>`, `<footer>`, plus `<script>` and modal containers (`<template>`, `<dialog>`).
 
