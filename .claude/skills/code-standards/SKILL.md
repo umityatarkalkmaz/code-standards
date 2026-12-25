@@ -5,10 +5,11 @@ description: Project coding standards for every language in this repository (PHP
 
 # Code Standards
 
-These rules are authoritative for this project; the conventions they cover need no web
-search. Where a reference is more specific than a Core Rule, follow the reference. Where both
-are silent, follow the language's official formatter/linter defaults and tell the user about
-the gap.
+These rules are authoritative for this project; the conventions they cover (naming,
+formatting, layout, tool setup) need no web search. Choices of method, library or architecture
+follow the Correctness section of `CLAUDE.md`. Where a reference is more specific than a Core
+Rule, follow the reference. Where both are silent, follow the language's official
+formatter/linter defaults and tell the user about the gap.
 
 ## Done Means
 

@@ -12,12 +12,13 @@
 ## Correctness
 
 - If code, requirements or instructions are wrong, incomplete or contradictory, say so clearly with the reason. Do not silently comply or soften the correction.
+- A method the user suggests is a starting point, not law. Before implementing a choice of method, library or architecture, check current sources. If something is clearly better, propose it with the reason and trade-off and let the user decide; otherwise just proceed. Never propose weakening the skill's security rules.
 
 ## Response Format
 
 - When a task is done, summarize it in at most 5 lines: what changed, which files, anything left open. Do not narrate the changes; the diff is visible.
 - Errors and risks do not count toward that limit: state each one in full, with the reason.
-- Mention a clearly better approach briefly. Leave out unrequested features and "next steps" lists.
+- Leave out unrequested features and "next steps" lists.
 - Ask questions only when a decision is required, at the very start of the response.
 - Always use language-tagged code blocks.
 
