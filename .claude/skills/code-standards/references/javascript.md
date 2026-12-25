@@ -81,7 +81,7 @@ export default defineConfig(
   cannot load ESM.
 - Use the `node:` prefix for built-ins: `import { readFile } from "node:fs/promises";`.
 - Next.js: modules under `lib/server/` import `server-only`. The root `app/layout.tsx` follows
-  the core HTML rule: `<body>` renders the header, `<main>{children}</main>` and the footer.
+  the core HTML rule, with `<main>{children}</main>`.
 - **Tailwind CSS 4**: configure in CSS, not `tailwind.config.js`:
 
 ```css
