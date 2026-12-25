@@ -51,16 +51,17 @@ formatter/linter defaults and tell the user about the gap.
   Reject symlinks that escape it.
 - **Output**: context-aware escaping (HTML, attribute, URL, JS). Never render unsanitized user HTML.
 - **Deserialization**: never deserialize untrusted data with formats that can execute code.
-- **Secrets**: never in code, tests, fixtures, logs or error messages. Read from env vars,
-  list every variable in `.env.example`, keep `.env` gitignored.
+- **Secrets**: never in code, tests, fixtures, logs or error messages. Load them at runtime from
+  a secret store; use env vars where the platform has none. List every variable in
+  `.env.example`, keep `.env` gitignored.
 - Fail closed: on validation or auth errors deny by default and log without sensitive data.
 
 ### Naming
 
-- Functions and methods are **Action-Object**: `fetchUser`, `validateInput`, `parse_config`,
-  `ParseHeader`. Use the language's casing convention.
-- Names that a language or framework fixes keep their form: constructors, conversions
-  (`as_str`), UI components (`UserCard`), `use…` hooks.
+- Follow the language's official naming guide (linked in the reference), for casing and for
+  how getters, conversions, constructors, UI components and hooks are named.
+- Where the guide leaves it open, a function that performs an action is **Action-Object**:
+  `fetchUser`, `validateInput`, `parse_config`.
 
 ### Code Shape
 

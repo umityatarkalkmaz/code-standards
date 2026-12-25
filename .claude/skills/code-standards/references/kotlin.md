@@ -8,6 +8,7 @@ Verified: 2026-12-20
 | Android Gradle Plugin | 9.5 (Gradle 9.6+, JDK 17+, built-in Kotlin) | https://developer.android.com/build/releases/gradle-plugin |
 | ktlint | 2.0.0 (CLI; JAR targets Java 17, native binaries for Linux/macOS/Windows) | https://github.com/ktlint/ktlint/releases |
 | Android Lint | bundled with AGP | https://developer.android.com/studio/write/lint |
+| Compose naming | API guidelines | https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-api-guidelines.md |
 | Kotlin coding conventions | current | https://kotlinlang.org/docs/coding-conventions.html |
 
 > **detekt** is not used yet: its stable 1.23.x line is built on Kotlin 2.0 and lags current
@@ -74,7 +75,8 @@ ktlint_function_naming_ignore_when_annotated_with = Composable
 ## Naming
 
 - `@Composable` UI functions are PascalCase nouns (`CallList()`). Composables that return a
-  value follow Action-Object (`rememberCallState()`).
+  value are camelCase; those that `remember` and return a mutable object start with `remember`
+  (`rememberCallState()`).
 
 ## Security Specifics
 

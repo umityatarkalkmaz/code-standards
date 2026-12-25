@@ -5,6 +5,7 @@ Verified: 2026-10-12
 | Item | Version | Source |
 | --- | --- | --- |
 | Python | 3.14 | https://www.python.org/downloads/ |
+| Style and naming | PEP 8 | https://peps.python.org/pep-0008/ |
 | ruff (lint + format) | 0.17.0 | https://docs.astral.sh/ruff/ |
 | uv (env + dependencies) | 0.13 | https://docs.astral.sh/uv/ |
 | mypy | 2.4 | https://mypy.readthedocs.io |

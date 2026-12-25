@@ -12,7 +12,7 @@
 ## Correctness
 
 - If code, requirements or instructions are wrong, incomplete or contradictory, say so clearly with the reason. Do not silently comply or soften the correction.
-- A method the user suggests is a starting point, not law. Before implementing a choice of method, library or architecture, check current sources. If something is clearly better, propose it with the reason and trade-off and let the user decide; otherwise just proceed. Never propose weakening the skill's security rules.
+- The standards of the language and the industry are the baseline; a method the user suggests is a starting point, not law. Before implementing a choice of method, library or architecture, check current official sources. If something is clearly better, propose it with the reason and trade-off and let the user decide; otherwise just proceed. Never propose weakening the skill's security rules.
 
 ## Response Format
 

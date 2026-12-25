@@ -63,16 +63,18 @@ Follow the Flutter app architecture guide (UI layer + data layer, MVVM):
 lib/
   main.dart                 # thin: config, dependency wiring, runApp
   ui/
-    core/                   # shared widgets, theme
+    core/                   # ui/ (shared widgets), themes/
     <feature>/
-      <feature>_screen.dart
-      <feature>_view_model.dart
+      view_models/
+      widgets/              # <feature>_screen.dart and its widgets
   data/
     repositories/           # source of truth, exposes domain models
     services/               # API clients, platform plugins
+    model/                  # API models
   domain/models/            # immutable models
-  config/                   # environment, routing
+  config/  routing/  utils/
 test/                       # mirrors lib/
+testing/                    # shared fakes and test models
 integration_test/
 android/  ios/              # platform projects (committed for Flutter)
 ```
@@ -89,8 +91,8 @@ android/  ios/              # platform projects (committed for Flutter)
   Hive.
 - Release builds: `flutter build <target> --obfuscate --split-debug-info=<dir>`; keep the
   symbol files private.
-- `Uri.https` only; Android cleartext traffic disabled, iOS ATS enabled; HTTP client timeouts;
-  certificate pinning for high-risk APIs.
+- `Uri.https` only; Android cleartext traffic disabled, iOS ATS enabled; HTTP client timeouts.
+  Rely on default TLS validation; Android and OWASP advise most apps against certificate pinning.
 - SQL via `sqflite`/`drift` bound arguments (`whereArgs`, variables).
 - File paths resolved under the app's documents/cache directory.
 
