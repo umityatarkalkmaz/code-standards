@@ -29,10 +29,11 @@ The rules follow official standards. Each reference links its own; the Core Rule
 | Core Rule | Source |
 | --- | --- |
 | Security | OWASP Cheat Sheets: [Input Validation](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html), [Query Parameterization](https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html), [OS Command Injection](https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html), [XSS Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html), [Deserialization](https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html), [Secrets Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html), [Error Handling](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html), [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) |
+| HTML | [W3C landmark regions](https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/), [HTML Standard: `main`](https://html.spec.whatwg.org/multipage/grouping-content.html#the-main-element); our rule is stricter |
 | Versioning | [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), [Semantic Versioning](https://semver.org/), [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) |
 
-The other Core Rules, such as test-first, the HTML structure and the Windows target, are this
-template's own choices.
+The other Core Rules, such as test-first and the Windows target, are this template's own
+choices.
 
 ## How It Works
 
@@ -89,7 +90,7 @@ template's own choices.
 | `.py .pyi` | `ruff format` | `ruff check` |
 | `.dart` | `dart format` | `flutter analyze` (Flutter packages) or `dart analyze --fatal-infos`, after `pub get` |
 | `.kt .kts` | `ktlint --format` | ktlint (rules and code style from `.editorconfig`) |
-| `.html .htm` | none | structure check: `<body>` holds only `<header>`, `<main>`, `<footer>` (plus `<script>`, `<template>`, `<dialog>`) |
+| `.html .htm` | none | structure check: `<body>`, or a single root `<div id>` in it, holds only `<header>`, `<main>`, `<aside>`, `<footer>` (plus `<script>`, `<template>`, `<dialog>`) |
 | `.sh .bash` | none | shellcheck |
 
 ## Limits

@@ -263,12 +263,37 @@ test_html() {
   write_file "${PROJECT_DIR}/web/bad.html" \
     '<!doctype html>\n<html><head><title>x</title></head>\n<body>\n<div>stray</div>\n<main><p>ok</p></main>\n</body></html>\n'
   run_check_hook "${PROJECT_DIR}/web/bad.html"
-  expect "html: reports content outside header/main/footer" 2 "" "<div> directly inside <body>"
+  expect "html: reports content outside the page outline" 2 "" "<div> directly inside <body>"
 
   write_file "${PROJECT_DIR}/web/good.html" \
-    '<!doctype html>\n<html><head><meta charset="utf-8"></head>\n<body>\n<header><nav>n</nav></header>\n<main><img src="a.png" alt=""><br><p>ok</p></main>\n<footer>f</footer>\n<dialog id="confirm"><p>Sure?</p></dialog>\n<template id="row"><li>r</li></template>\n<script src="app.js"></script>\n</body></html>\n'
+    '<!doctype html>\n<html><head><meta charset="utf-8"></head>\n<body>\n<header><nav>n</nav></header>\n<main><img src="a.png" alt=""><br><p>ok</p></main>\n<aside>s</aside>\n<footer>f</footer>\n<dialog id="confirm"><p>Sure?</p></dialog>\n<template id="row"><li>r</li></template>\n<script src="app.js"></script>\n</body></html>\n'
   run_check_hook "${PROJECT_DIR}/web/good.html"
-  expect "html: header, main, footer, dialog, template and script pass" 0 ""
+  expect "html: header, main, aside, footer, dialog, template and script pass" 0 ""
+
+  write_file "${PROJECT_DIR}/web/mount.html" \
+    '<!doctype html>\n<html><head><title>x</title></head>\n<body>\n<div id="root"></div>\n<script type="module" src="/src/main.tsx"></script>\n</body></html>\n'
+  run_check_hook "${PROJECT_DIR}/web/mount.html"
+  expect "html: an empty framework root div passes" 0 ""
+
+  write_file "${PROJECT_DIR}/web/wrapped.html" \
+    '<!doctype html>\n<html><head><title>x</title></head>\n<body>\n<div id="root">\n<header><nav>n</nav></header>\n<main><div>ok</div></main>\n<aside>s</aside>\n<footer>f</footer>\n</div>\n<script src="app.js"></script>\n</body></html>\n'
+  run_check_hook "${PROJECT_DIR}/web/wrapped.html"
+  expect "html: a framework root div holding the page outline passes" 0 ""
+
+  write_file "${PROJECT_DIR}/web/wrapped-bad.html" \
+    '<!doctype html>\n<html><head><title>x</title></head>\n<body>\n<div id="root">\n<main><p>ok</p></main>\n<section>stray</section>\n</div>\n</body></html>\n'
+  run_check_hook "${PROJECT_DIR}/web/wrapped-bad.html"
+  expect "html: reports content outside the outline in a root div" 2 "" "<section> directly inside the root <div>"
+
+  write_file "${PROJECT_DIR}/web/mixed.html" \
+    '<!doctype html>\n<html><head><title>x</title></head>\n<body>\n<main><p>ok</p></main>\n<div id="extra"></div>\n</body></html>\n'
+  run_check_hook "${PROJECT_DIR}/web/mixed.html"
+  expect "html: reports a div beside the page outline" 2 "" "<div> directly inside <body>"
+
+  write_file "${PROJECT_DIR}/web/two-roots.html" \
+    '<!doctype html>\n<html><head><title>x</title></head>\n<body>\n<div id="root"></div>\n<div id="extra"></div>\n</body></html>\n'
+  run_check_hook "${PROJECT_DIR}/web/two-roots.html"
+  expect "html: reports a second root div" 2 "" "<div> directly inside <body>"
 }
 
 # ------------------------------------------------------------- session start hook

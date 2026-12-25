@@ -76,9 +76,22 @@ formatter/linter defaults and tell the user about the gap.
 
 ### HTML
 
-- `<body>` holds only `<header>`, `<main>` and `<footer>`, plus `<script>` and modal
-  containers (`<template>`, `<dialog>`). All page content lives inside `<main>`. This includes
-  templates and components that render a full page.
+- A collapsed `<body>` shows only the page outline, also in templates and components that render
+  a full page:
+
+```html
+<body>
+  <header><nav>...</nav></header>
+  <main>...</main>
+  <aside>...</aside> <!-- only when needed -->
+  <footer>...</footer>
+</body>
+```
+
+- All page content lives inside `<main>`. A page-level sidebar is the `<aside>` beside it; an
+  aside about one article stays with that article.
+- `<body>` may also hold `<script>`, modal containers (`<template>`, `<dialog>`) and a
+  framework's single root `<div id="...">`, which then holds the outline.
 
 ### Target Platform
 

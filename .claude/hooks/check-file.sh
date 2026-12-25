@@ -390,8 +390,8 @@ check_kotlin() {
   fi
 }
 
-# Core rule: <body> holds only <header>, <main> and <footer>, plus <script> and modal
-# containers (<template>, <dialog>).
+# Core rule: <body> holds only <header>, <main>, <aside> and <footer>, plus <script> and modal
+# containers (<template>, <dialog>). A single framework root (<div id="...">) may hold them instead.
 # Checked for complete HTML files only; templates split across includes cannot be judged.
 check_html() {
   local python_bin
@@ -403,7 +403,8 @@ check_html() {
 import sys
 from html.parser import HTMLParser
 
-ALLOWED = {"header", "main", "footer", "script", "template", "dialog"}
+OUTLINE = {"header", "main", "aside", "footer"}
+ALLOWED = OUTLINE | {"script", "template", "dialog"}
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
         "source", "track", "wbr"}
 
@@ -413,23 +414,39 @@ class BodyChildren(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.in_body = False
         self.depth = 0
+        self.in_root = False
+        self.root_line = None
+        self.has_outline = False
         self.problems = []
 
-    def report(self, what):
-        self.problems.append(f"line {self.getpos()[0]}: {what} directly inside <body>")
+    def report(self, what, line=None):
+        parent = "the root <div>" if self.in_root else "<body>"
+        self.problems.append((line or self.getpos()[0], f"{what} directly inside {parent}"))
+
+    def is_top_level(self):
+        return self.in_body and self.depth == (1 if self.in_root else 0)
+
+    def check_tag(self, tag):
+        if tag not in ALLOWED:
+            self.report(f"<{tag}>")
+        elif tag in OUTLINE and not self.in_root:
+            self.has_outline = True
 
     def handle_starttag(self, tag, attrs):
         if not self.in_body:
             self.in_body = tag == "body"
             return
-        if self.depth == 0 and tag not in ALLOWED:
-            self.report(f"<{tag}>")
+        if self.depth == 0 and tag == "div" and self.root_line is None and dict(attrs).get("id"):
+            self.in_root = True
+            self.root_line = self.getpos()[0]
+        elif self.is_top_level():
+            self.check_tag(tag)
         if tag not in VOID:
             self.depth += 1
 
     def handle_startendtag(self, tag, attrs):
-        if self.in_body and self.depth == 0 and tag not in ALLOWED:
-            self.report(f"<{tag}/>")
+        if self.is_top_level():
+            self.check_tag(tag)
 
     def handle_endtag(self, tag):
         if not self.in_body or tag in VOID:
@@ -438,20 +455,30 @@ class BodyChildren(HTMLParser):
             self.in_body = False
         elif self.depth > 0:
             self.depth -= 1
+            if self.depth == 0:
+                self.in_root = False
 
     def handle_data(self, data):
-        if self.in_body and self.depth == 0 and data.strip():
+        if self.is_top_level() and data.strip():
             self.report("text")
+
+    def finish(self):
+        self.close()
+        self.in_root = False
+        if self.root_line and self.has_outline:
+            self.report("<div>", self.root_line)
+        return [f"line {line}: {what}" for line, what in sorted(self.problems)]
 
 
 parser = BodyChildren()
 with open(sys.argv[1], encoding="utf-8", errors="replace") as handle:
     parser.feed(handle.read())
-parser.close()
-if parser.problems:
-    print("\n".join(parser.problems))
-    print("<body> may only contain <header>, <main>, <footer>, <script>, <template> and"
-          " <dialog>; put content inside <main>.")
+problems = parser.finish()
+if problems:
+    print("\n".join(problems))
+    print("<body>, or a single framework root <div id=...> in it, may only contain <header>,"
+          " <main>, <aside>, <footer>, <script>, <template> and <dialog>; put content inside"
+          " <main>.")
     sys.exit(1)
 ' "$file"
 }
