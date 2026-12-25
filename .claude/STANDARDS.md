@@ -24,6 +24,16 @@ corrections, response format), `SKILL.md` the rules for all code, and a referenc
 specific to its language. When adding a rule, put it in one of them and do not repeat it in
 the others.
 
+The rules follow official standards. Each reference links its own; the Core Rules follow:
+
+| Core Rule | Source |
+| --- | --- |
+| Security | OWASP Cheat Sheets: [Input Validation](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html), [Query Parameterization](https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html), [OS Command Injection](https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html), [XSS Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html), [Deserialization](https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html), [Secrets Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html), [Error Handling](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html), [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) |
+| Versioning | [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), [Semantic Versioning](https://semver.org/), [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) |
+
+The other Core Rules, such as test-first, the HTML structure and the Windows target, are this
+template's own choices.
+
 ## How It Works
 
 1. **At write time (skill)**: Claude sees the skill's description at session start and loads

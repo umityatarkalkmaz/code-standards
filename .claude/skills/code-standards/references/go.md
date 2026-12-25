@@ -7,6 +7,7 @@ Verified: 2026-10-12
 | Go | 1.27 (1.27.2) | https://go.dev/doc/devel/release |
 | gofmt / goimports | bundled / `golang.org/x/tools` | https://pkg.go.dev/cmd/gofmt |
 | golangci-lint | v2.16 (config `version: "2"`; the template CI pins v2.16.0) | https://golangci-lint.run/docs/configuration/ |
+| Naming and idioms | Effective Go, Go Code Review Comments | https://go.dev/doc/effective_go, https://go.dev/wiki/CodeReviewComments |
 | Module layout | official guide | https://go.dev/doc/modules/layout |
 
 ## Tooling
@@ -44,7 +45,9 @@ formatters:
 Follow the official module layout guide (table above), not
 `github.com/golang-standards/project-layout`, which the Go team does not endorse:
 
-- Commands live in `cmd/<app>/main.go` and stay thin: config, wiring, run.
+- A module that is a single command keeps `main.go` at its root. Servers, and repositories with
+  several commands or with importable packages, keep commands in `cmd/<app>/main.go`. `main`
+  stays thin: config, wiring, run.
 - Put code in `internal/` unless there is a real external consumer.
 - No `pkg/`, `src/` or `utils/` catch-all directories; name packages by what they provide.
 - One module per repository unless there is a strong reason for more.

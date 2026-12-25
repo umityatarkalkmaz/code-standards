@@ -5,6 +5,7 @@ Verified: 2026-10-12
 | Item | Version | Source |
 | --- | --- | --- |
 | Rust (stable) | 1.99.0, edition 2024 | https://doc.rust-lang.org/edition-guide/rust-2024/ |
+| Naming | Rust API Guidelines | https://rust-lang.github.io/api-guidelines/naming.html |
 | rustfmt | bundled with the toolchain | https://rust-lang.github.io/rustfmt/ |
 | clippy | bundled with the toolchain | https://rust-lang.github.io/rust-clippy/stable/ |
 | Cargo `[lints]` table | stable since 1.74 | https://doc.rust-lang.org/cargo/reference/manifest.html#the-lints-section |
@@ -42,6 +43,12 @@ missing_panics_doc = "allow"   # enable for published libraries
 undocumented_unsafe_blocks = "deny"
 unwrap_used = "warn"
 dbg_macro = "warn"
+```
+
+- `clippy.toml` lets tests use `unwrap()`, as the Rust Book recommends for tests:
+
+```toml
+allow-unwrap-in-tests = true
 ```
 
 - Tools like `cargo-audit` go in the project's CI or are run via

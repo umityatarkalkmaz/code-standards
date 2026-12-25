@@ -6,6 +6,7 @@ Verified: 2026-10-12
 | --- | --- | --- |
 | PHP | 8.5 (current stable branch) | https://www.php.net/supported-versions.php |
 | PER Coding Style | 3.1 (extends and replaces PSR-12, requires PSR-1) | https://www.php-fig.org/per/coding-style/ |
+| PSR-1 (class and method casing) | final | https://www.php-fig.org/psr/psr-1/ |
 | PSR-4 Autoloading | final | https://www.php-fig.org/psr/psr-4/ |
 | PHP-CS-Fixer | 3.95.27 (`@PER-CS` currently = `@PER-CS3x0`; no 3.1 set yet) | https://cs.symfony.com/doc/ruleSets/ |
 | PHPStan | 2.3 (levels 0–10, `max` = highest) | https://phpstan.org/user-guide/rule-levels |

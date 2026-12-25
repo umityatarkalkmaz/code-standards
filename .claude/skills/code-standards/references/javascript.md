@@ -6,6 +6,7 @@ Verified: 2026-10-12
 | --- | --- | --- |
 | Node.js | 24.x Active LTS "Krypton" (26.x is Current, not LTS yet) | https://nodejs.org/en/about/previous-releases |
 | TypeScript | 6.0.3 pinned (`~6.0`); 7.0.2 is latest but see note | https://www.typescriptlang.org/tsconfig |
+| `interface` or `type` | TypeScript Handbook | https://www.typescriptlang.org/docs/handbook/2/everyday-types.html |
 | ESLint | 10.12 (flat config only; `.eslintrc*` removed) | https://eslint.org/docs/latest/use/configure/ |
 | typescript-eslint | 8.71 (peer: `typescript >=4.8.4 <6.1.0`) | https://typescript-eslint.io |
 | Prettier | 3.9 | https://prettier.io/docs/ |
@@ -65,10 +66,6 @@ export default defineConfig(
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
-    rules: {
-      // The stylistic preset defaults to "interface".
-      "@typescript-eslint/consistent-type-definitions": ["error", "type"],
-    },
   },
 );
 ```
@@ -96,14 +93,15 @@ export default defineConfig(
 ```
 
   - Use utility classes in markup; extract a component, not an `@apply` class, for reuse.
-  - Merge conditional classes with a small helper (`clsx` + `tailwind-merge`).
+  - Join conditional classes with `clsx`. Never put conflicting utilities on one element; expose
+    a prop for the variant instead of merging outside classes.
 
 ## Naming
 
 - File names: `kebab-case.ts` for modules; React components `PascalCase.tsx` or the project's
   existing convention; Next.js reserved files keep their names (`page.tsx`, `route.ts`).
-- `interface` only when declaration merging is intended, with an inline ESLint disable and the
-  reason; `type` aliases otherwise.
+- Object types are `interface`s (the `stylisticTypeChecked` default); `type` for what an
+  interface cannot express (unions, mapped types, tuples).
 
 ## Security Specifics
 
