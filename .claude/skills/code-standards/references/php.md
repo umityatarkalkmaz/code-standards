@@ -14,7 +14,7 @@ Verified: 2026-10-12
 
 ## Tooling
 
-- Every tool is a `require-dev` Composer dependency, run via `vendor/bin/`. No global installs.
+- Every tool is a `require-dev` Composer dependency, run via `vendor/bin/`.
 - **Formatter**: PHP-CS-Fixer with PER-CS. `.php-cs-fixer.dist.php` at the project root:
 
 ```php
@@ -88,14 +88,13 @@ parameters:
 - Acronyms are written as words (PER-CS recommends php-src style): `XmlFormatter`,
   `HttpClient`, not `XMLFormatter`.
 - Interfaces end in `Interface` only if the project already does so; otherwise use nouns.
-- Every file starts with `<?php` then a blank line then `declare(strict_types=1);`.
 - Use `readonly` properties/classes for values.
 
 ## Security Specifics
 
 - PDO with `PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION` and
   `PDO::ATTR_EMULATE_PREPARES => false`.
-- Process calls: `proc_open()` with an array command; otherwise `escapeshellarg()` per argument.
+- Process calls: `proc_open()` with an array command.
 - Paths: `realpath()`, then check the allowed root plus `DIRECTORY_SEPARATOR`; reject `false`.
 - Output: `htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')` or template
   auto-escaping (Twig, Blade).

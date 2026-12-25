@@ -2,9 +2,7 @@
 
 Verified: 2026-10-12
 
-This file adds mobile-specific rules on top of [javascript.md](javascript.md). TypeScript
-strict mode, naming, ESLint flat config and general JS security rules from javascript.md
-still apply; this file overrides it only where stated.
+This file adds to [javascript.md](javascript.md) and overrides it only where stated.
 
 | Item | Version | Source |
 | --- | --- | --- |
@@ -18,9 +16,8 @@ still apply; this file overrides it only where stated.
 | EAS CLI | 20.x | https://docs.expo.dev/eas/ |
 
 > **Version rule**: install every Expo/React Native package with `npx expo install <pkg>`, never
-> `npm install <pkg>@latest`. The Expo SDK pins compatible native versions; npm `latest` is
-> often ahead of the SDK (e.g. React Native 0.87 vs SDK 57's 0.86). `npx expo install --check`
-> reports drift.
+> `npm install <pkg>@latest`: the Expo SDK pins compatible native versions and npm `latest` is
+> often ahead of it.
 
 ## Tooling
 
@@ -54,7 +51,7 @@ export default defineConfig(expoConfig, {
 });
 ```
 
-- **Module format**: all app source uses ESM syntax (`import`/`export`). Do not add
+- **Module format**: app source uses ESM syntax, but do not add
   `"type": "module"` to an Expo app's `package.json`; leave Expo-generated tooling configs
   (`metro.config.js`, `babel.config.js`) in the form Expo creates them.
 - Builds and releases through EAS (`eas build`, `eas submit`, `eas update`); `eas.json` is
@@ -84,7 +81,6 @@ export default defineConfig(expoConfig, {
   stated reason.
 - WebView: set `originWhitelist`, disable `javaScriptEnabled` unless required, validate every
   `onMessage` payload.
-- Permission purpose strings are user-facing (target user language).
 - OTA: `eas update` channels per environment with a `runtimeVersion` policy set.
 
 ## Testing
@@ -93,5 +89,4 @@ export default defineConfig(expoConfig, {
 
 ## Checklist
 
-- [ ] Packages installed with `npx expo install`; `npx expo install --check` and
-      `npx expo-doctor` report no problems.
+- [ ] `npx expo install --check` and `npx expo-doctor` report no problems.

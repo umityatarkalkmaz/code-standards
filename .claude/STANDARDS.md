@@ -19,6 +19,11 @@ everything is project-level: nothing depends on `~/.claude`.
 | `.claude/hooks/tests/test-hooks.sh` | Regression tests for both hooks (`bash .claude/hooks/tests/test-hooks.sh`). |
 | `.claude/settings.json` | Registers both hooks. Contains no permission changes. |
 
+Each rule lives in one place: `CLAUDE.md` holds what applies to every response (language,
+corrections, response format), `SKILL.md` the rules for all code, and a reference only what is
+specific to its language. When adding a rule, put it in one of them and do not repeat it in
+the others.
+
 ## How It Works
 
 1. **At write time (skill)**: Claude sees the skill's description at session start and loads

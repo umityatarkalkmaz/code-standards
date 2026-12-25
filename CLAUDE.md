@@ -2,27 +2,24 @@
 
 ## Language
 
-- Chat responses to the user are in Turkish: explanations, questions, confirmations, summaries, plans, error diagnosis.
-- Code, identifiers, comments, docstrings, commit messages, branch names and docs (README, CHANGELOG, `docs/`) are in English, unless the user explicitly asks otherwise.
-- User-facing string literals use the target user language (see Project-Specific Notes); if none is stated, English. The full string-literal rules live in the `code-standards` skill.
+- Reply to the user in Turkish.
+- Everything written to the repository is English: identifiers, comments, docs, commit messages, branch names. The exceptions are user-facing strings, which follow the `code-standards` skill, and anything the user explicitly asks for in another language.
 
 ## Standards
 
-- Always apply the `code-standards` skill before writing, editing or reviewing code. Its references are authoritative: do not search the web for language standards they already cover.
-- Make file changes with the Edit/Write tools so the standards hook can verify them.
-- Security first, test-first, Action-Object naming, minimal code, HTML structure, Windows as a target platform, project-scoped dependencies, Conventional Commits and CHANGELOG: the rules live in the `code-standards` skill.
+- Apply the `code-standards` skill whenever you write, edit or review code. It holds every coding rule, including security and test-first.
 
 ## Correctness
 
-- If code, requirements or instructions are wrong, incomplete or contradictory, say so clearly with the reason. Do not silently comply or soften the correction. Prefer accuracy over agreement.
+- If code, requirements or instructions are wrong, incomplete or contradictory, say so clearly with the reason. Do not silently comply or soften the correction.
+- A method the user suggests is a starting point, not law. Before implementing a choice of method, library or architecture, check current sources. If something is clearly better, propose it with the reason and trade-off and let the user decide; otherwise just proceed. Never propose weakening the skill's security rules.
 
 ## Response Format
 
-- When a task is done, write a summary of at most 5 lines: what changed, which files, and anything left open.
-- Do not narrate changes step by step; the diff is already visible.
-- Do not propose out-of-scope features or "next steps" lists unless asked. Do state risks you see and a clearly better approach, briefly.
-- Ask questions only when a decision is required, and put the question at the very start of the response.
-- Never shorten errors or risks: state them clearly, with the reason.
+- When a task is done, summarize it in at most 5 lines: what changed, which files, anything left open. Do not narrate the changes; the diff is visible.
+- Errors and risks do not count toward that limit: state each one in full, with the reason.
+- Leave out unrequested features and "next steps" lists.
+- Ask questions only when a decision is required, at the very start of the response.
 - Always use language-tagged code blocks.
 
 ## Project-Specific Notes
@@ -32,4 +29,5 @@ Fill in per project. Leave empty if not needed. Useful keys:
 Target user language: <e.g. Turkish>
 Stack: <languages, frameworks, runtime versions>
 Commands: <build / test / lint / run>
+Legacy code: <modernize first | requested change only>
 -->

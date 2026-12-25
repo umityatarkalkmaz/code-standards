@@ -13,8 +13,7 @@ Verified: 2026-10-12
 
 ## Tooling
 
-- Toolchain pinned per project with `rust-toolchain.toml` (keeps Cargo per project, no
-  global component changes):
+- Toolchain pinned per project with `rust-toolchain.toml`:
 
 ```toml
 [toolchain]
@@ -46,7 +45,7 @@ dbg_macro = "warn"
 ```
 
 - Tools like `cargo-audit` go in the project's CI or are run via
-  `cargo install --root ./.tools` — not into the global `~/.cargo/bin` unless justified.
+  `cargo install --root ./.tools`.
 
 ## Project Layout
 
@@ -70,8 +69,6 @@ dbg_macro = "warn"
     wrapped in a safe API.
   - Every `unsafe` block gets a `// SAFETY:` comment stating the invariants and why they hold;
     every `unsafe fn` gets a `# Safety` doc section. `undocumented_unsafe_blocks` enforces it.
-  - Edition 2024 rules apply: `unsafe extern "C" { ... }`, `#[unsafe(no_mangle)]`, and
-    explicit `unsafe {}` blocks inside `unsafe fn` (`unsafe_op_in_unsafe_fn`).
   - Record the justification (benchmark, FFI target) in the module doc comment.
 - **Errors**: libraries define typed errors with `thiserror`; binaries/application code use
   `anyhow::Result` with `.context("fetch user")`.

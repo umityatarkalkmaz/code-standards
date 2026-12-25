@@ -60,9 +60,9 @@ ktlint_code_style = ktlint_official
 ktlint_function_naming_ignore_when_annotated_with = Composable
 ```
 
-- Install ktlint per project, pinned, into `.tools/bin/` (gitignored), not globally. Use the
-  native binary for your OS or the JAR (needs Java 17), and verify `ktlint.asc` with the key
-  from the ktlint install docs, as the CI step does.
+- Install ktlint pinned into `.tools/bin/` (gitignored). Use the native binary
+  for your OS or the JAR (needs Java 17), and verify `ktlint.asc` with the key from the ktlint
+  install docs, as the CI step does.
 
 ## Project Layout
 
@@ -73,8 +73,8 @@ ktlint_function_naming_ignore_when_annotated_with = Composable
 
 ## Naming
 
-- `@Composable` UI functions are PascalCase nouns (`CallList()`), the one exception to
-  Action-Object. Composables that return a value follow Action-Object (`rememberCallState()`).
+- `@Composable` UI functions are PascalCase nouns (`CallList()`). Composables that return a
+  value follow Action-Object (`rememberCallState()`).
 
 ## Security Specifics
 
@@ -90,11 +90,10 @@ ktlint_function_naming_ignore_when_annotated_with = Composable
   `base-config`.
 - Components are `android:exported="false"` unless another app must start them; exported
   ones validate every Intent extra. `PendingIntent`s use `FLAG_IMMUTABLE`.
-- SQL through Room `@Query` bind parameters or `selectionArgs`; never built from strings.
+- SQL through Room `@Query` bind parameters or `selectionArgs`.
 - WebView: JavaScript off unless required; no `addJavascriptInterface` on untrusted content.
 - Never log personal data (phone numbers, names, contacts), including in debug builds.
-- Request the minimum permissions at the point of use; purpose texts are user-facing (target
-  user language).
+- Request the minimum permissions at the point of use.
 
 ## Testing
 
