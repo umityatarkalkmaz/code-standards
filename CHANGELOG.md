@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Suggested methods rule: a method the user suggests is checked against current sources before implementing; a clearly better one is proposed with its trade-off and the user decides.
 - Legacy code rule: ask once per project whether to modernize outdated code first or make only the requested change; the answer is recorded as `Legacy code:` in `CLAUDE.md`.
 - Test-first rule: write the failing test before the implementation.
+- No silent failures rule: errors are never discarded, and a test must be able to fail.
+- `Tests: none` line in `CLAUDE.md` for projects that are verified by running them, such as a game.
 - Rules that a script can check are now checks, not only text: CI fails on commits that are not Conventional Commits (bot commits are skipped), CI warns when source files change without a test change, and the hook checks that `<body>` in `.html` files holds only the page outline, plus `<script>` and modal containers (`<template>`, `<dialog>`).
 
 ### Fixed
