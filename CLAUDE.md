@@ -30,4 +30,5 @@ Target user language: <e.g. Turkish>
 Stack: <languages, frameworks, runtime versions>
 Commands: <build / test / lint / run>
 Legacy code: <modernize first | requested change only>
+Tests: <none, with the reason; leave out for the test-first default>
 -->

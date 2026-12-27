@@ -15,8 +15,8 @@ formatter/linter defaults and tell the user about the gap.
 
 - The code follows the Core Rules and the reference for its language, and the reference's
   Checklist passes.
-- A failing test existed before the implementation. CI warns when source changes without a
-  test change.
+- A failing test existed before the implementation, unless `CLAUDE.md` has a `Tests: none`
+  line. CI warns when source changes without a test change.
 - Files were changed with Edit/Write, not through Bash, so the PostToolUse hook checked them.
   Its findings are fixed, not suppressed without a stated reason.
 
@@ -66,6 +66,14 @@ formatter/linter defaults and tell the user about the gap.
 ### Code Shape
 
 - Minimal and clean: no speculative abstraction, no unused parameters, no dead code.
+
+### No Silent Failures
+
+- Never discard an error: handle it, propagate it, or log it with the reason it is safe to
+  continue. Missing input and empty input are different results.
+- A test fails when the behaviour is wrong. No assertion helper that checks nothing on some
+  platform, no assertion skipped on the error path, no "either A or B" assertion; exclude a test
+  that cannot run instead, so the test count shows it.
 
 ### Legacy Code
 
