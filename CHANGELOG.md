@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Legacy code rule: ask once per project whether to modernize outdated code first or make only the requested change; the answer is recorded as `Legacy code:` in `CLAUDE.md`.
 - Test-first rule: write the failing test before the implementation.
 - No silent failures rule: errors are never discarded, and a test must be able to fail.
+- `performance-audit` skill (`/performance-audit`): measures existing code at a stated load, tries each fix on a scratch copy and reports findings by gain against effort. It changes no code.
+- Security findings rule: a reported vulnerability shows how an attacker would use it; otherwise it is called hardening.
+- Instruction files rule: `CLAUDE.md` holds only what is project-specific, not visible in the code and prevents a mistake; no separate `AGENTS.md`.
 - `Tests: none` line in `CLAUDE.md` for projects that are verified by running them, such as a game.
 - Rules that a script can check are now checks, not only text: CI fails on commits that are not Conventional Commits (bot commits are skipped), CI warns when source files change without a test change, and the hook checks that `<body>` in `.html` files holds only the page outline, plus `<script>` and modal containers (`<template>`, `<dialog>`).
 

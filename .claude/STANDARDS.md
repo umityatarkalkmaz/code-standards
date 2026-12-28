@@ -12,6 +12,7 @@ everything is project-level: nothing depends on `~/.claude`.
 | `CLAUDE.md` (repo root) | Always-loaded project instructions; tells Claude to apply the skill. |
 | `.claude/skills/code-standards/SKILL.md` | Core language-agnostic rules and a routing table. |
 | `.claude/skills/code-standards/references/<lang>.md` | Per-language standards, loaded on demand. |
+| `.claude/skills/performance-audit/SKILL.md` | On-demand performance audit (`/performance-audit`): measures, then reports. Changes no code. |
 | `.claude/hooks/check-file.sh` | PostToolUse hook: formats and lints each written file. |
 | `.claude/hooks/session-start.sh` | SessionStart hook (web only): installs project dependencies from lockfiles. |
 | `.claude/hooks/ci-check.sh` | CI entry point: runs `check-file.sh` on changed files and fails on findings, unformatted files or non-conventional commits; warns on source changes without tests. |
@@ -20,9 +21,10 @@ everything is project-level: nothing depends on `~/.claude`.
 | `.claude/settings.json` | Registers both hooks. Contains no permission changes. |
 
 Each rule lives in one place: `CLAUDE.md` holds what applies to every response (language,
-corrections, response format), `SKILL.md` the rules for all code, and a reference only what is
-specific to its language. When adding a rule, put it in one of them and do not repeat it in
-the others.
+corrections, response format), the `code-standards` `SKILL.md` the rules for all code, and a
+reference only what is specific to its language. When adding a rule, put it in one of them and
+do not repeat it in the others. `performance-audit` is a procedure, not a rule set; for a
+security review of a branch, use Claude Code's built-in `/security-review`.
 
 The rules follow official standards. Each reference links its own; the Core Rules follow:
 
@@ -30,6 +32,7 @@ The rules follow official standards. Each reference links its own; the Core Rule
 | --- | --- |
 | Security | OWASP Cheat Sheets: [Input Validation](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html), [Query Parameterization](https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html), [OS Command Injection](https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html), [XSS Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html), [Deserialization](https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html), [Secrets Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html), [Error Handling](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html), [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) |
 | HTML | [W3C landmark regions](https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/), [HTML Standard: `main`](https://html.spec.whatwg.org/multipage/grouping-content.html#the-main-element); our rule is stricter |
+| Instruction Files | Claude Code docs: [CLAUDE.md and AGENTS.md](https://code.claude.com/docs/en/memory), [Skills](https://code.claude.com/docs/en/skills); our rule is stricter |
 | Versioning | [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), [Semantic Versioning](https://semver.org/), [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) |
 
 The other Core Rules, such as test-first and the Windows target, are this template's own
@@ -151,6 +154,7 @@ git remote add standards https://github.com/umityatarkalkmaz/code-standards.git
 git fetch standards main
 git checkout standards/main -- \
   .claude/skills/code-standards \
+  .claude/skills/performance-audit \
   .claude/hooks \
   .github/workflows/code-standards.yml \
   .claude/STANDARDS.md

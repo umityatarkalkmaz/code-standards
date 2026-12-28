@@ -1,6 +1,6 @@
 ---
 name: code-standards
-description: Project coding standards for every language in this repository (PHP, JavaScript/TypeScript, React Native/Expo, Rust, Go, Python, Dart/Flutter, Kotlin/Android). Apply before writing, editing, refactoring or reviewing any source file, config file or test, and when scaffolding a project or configuring dependencies, linters or formatters.
+description: Project coding standards for every language in this repository (PHP, JavaScript/TypeScript, React Native/Expo, Rust, Go, Python, Dart/Flutter, Kotlin/Android). Apply before writing, editing, refactoring or reviewing any source file, config file, test or instruction file (CLAUDE.md), and when scaffolding a project or configuring dependencies, linters or formatters.
 ---
 
 # Code Standards
@@ -55,6 +55,8 @@ formatter/linter defaults and tell the user about the gap.
   a secret store; use env vars where the platform has none. List every variable in
   `.env.example`, keep `.env` gitignored.
 - Fail closed: on validation or auth errors deny by default and log without sensitive data.
+- A reported vulnerability shows the attack: who sends what, how it reaches the flaw, and what
+  they gain. Without such a path, call it hardening, not a vulnerability.
 
 ### Naming
 
@@ -124,6 +126,15 @@ formatter/linter defaults and tell the user about the gap.
 - Install dependencies and dev tools project-scoped (`node_modules`, `.venv`, `vendor`,
   `.tools`). Never install globally unless it is a genuine system-wide requirement, and then
   say so explicitly.
+
+### Instruction Files
+
+- A line belongs in `CLAUDE.md` or `.claude/rules/` only if it is specific to this project, cannot
+  be seen in the code or its tooling, and prevents a mistake. Remove a line that fails any of the
+  three. A multi-step procedure is a skill.
+- No separate `AGENTS.md`: next to a `CLAUDE.md`, Claude Code does not read it by default. If
+  another tool needs one, put the shared content there and import it with `@AGENTS.md` in
+  `CLAUDE.md`.
 
 ### Versioning
 
