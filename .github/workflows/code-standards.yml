@@ -44,6 +44,7 @@ jobs:
           has 'pyproject.toml' '*/pyproject.toml' && echo "python=true" >> "$GITHUB_OUTPUT"
           has 'composer.json' '*/composer.json' && echo "php=true" >> "$GITHUB_OUTPUT"
           has 'pubspec.yaml' '*/pubspec.yaml' && echo "dart=true" >> "$GITHUB_OUTPUT"
+          has 'project.godot' '*/project.godot' && echo "godot=true" >> "$GITHUB_OUTPUT"
           gomod="$(git ls-files -- 'go.mod' '*/go.mod' | head -n 1)"
           [ -n "$gomod" ] && echo "gomod=$gomod" >> "$GITHUB_OUTPUT"
           has '.golangci.yml' '.golangci.yaml' '.golangci.toml' '.golangci.json' \
@@ -126,6 +127,17 @@ jobs:
           grep -qE "^\[GNUPG:\] VALIDSIG .*${KTLINT_KEY_FINGERPRINT}" gpg-status
           install -m 0755 ktlint "${bin_dir}/ktlint"
           echo "$bin_dir" >> "$GITHUB_PATH"
+
+      - name: Install gdlint (pinned)
+        if: steps.detect.outputs.godot == 'true'
+        env:
+          GDTOOLKIT_VERSION: 4.8.0
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/gdtoolkit"
+          "${RUNNER_TEMP}/gdtoolkit/bin/pip" install --quiet "gdtoolkit==${GDTOOLKIT_VERSION}"
+          mkdir -p "${RUNNER_TEMP}/gdtoolkit/path"
+          ln -s ../bin/gdlint "${RUNNER_TEMP}/gdtoolkit/path/gdlint"
+          echo "${RUNNER_TEMP}/gdtoolkit/path" >> "$GITHUB_PATH"
 
       - name: Install project dependencies
         env:

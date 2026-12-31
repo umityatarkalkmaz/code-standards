@@ -390,6 +390,23 @@ check_kotlin() {
   fi
 }
 
+# Lint only: gdformat 4.8.0 rewrites some multi-line lambdas into code Godot rejects, and
+# `godot --check-only` reports every use of an autoload as an error.
+check_gdscript() {
+  local godot_dir gdlint
+  # Third-party code; Godot's own warnings skip res://addons by default too.
+  case "/${rel_path}" in
+    */addons/*) return 0 ;;
+  esac
+  godot_dir="$(find_up project.godot "$file_dir" || printf '%s\n' "$project_root")"
+
+  if gdlint="$(resolve_tool gdlint .venv/bin "$godot_dir" "$project_root")"; then
+    run_step lint "gdlint" "$file_dir" "$gdlint" "$file"
+  else
+    warn_missing_tool "gdlint" "lint skipped (see the GDScript reference for the pinned install)"
+  fi
+}
+
 # Core rule: <body> holds only <header>, <main>, <aside> and <footer>, plus <script> and modal
 # containers (<template>, <dialog>). A single framework root (<div id="...">) may hold them instead.
 # Checked for complete HTML files only; templates split across includes cannot be judged.
@@ -563,7 +580,7 @@ main() {
   rel_path="${file#"$project_root"/}"
   case "/${rel_path}" in
     */.git/* | */node_modules/* | */vendor/* | */target/* | */.venv/* | */venv/* \
-      | */dist/* | */build/* | */.next/* | */__pycache__/*)
+      | */dist/* | */build/* | */.next/* | */__pycache__/* | */.godot/*)
       return 0
       ;;
   esac
@@ -577,6 +594,7 @@ main() {
     *.py | *.pyi) check_python ;;
     *.dart) check_dart ;;
     *.kt | *.kts) check_kotlin ;;
+    *.gd) check_gdscript ;;
     *.html | *.htm) check_html ;;
     *.sh | *.bash) check_shell ;;
     *) return 0 ;;

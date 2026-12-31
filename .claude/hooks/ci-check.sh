@@ -108,7 +108,7 @@ is_test_path() {
   esac
   case "$name" in
     *_test.go | *.test.* | *.spec.* | test_*.py | *_test.py | *_test.dart | *Test.kt | *Tests.kt \
-      | *Test.php)
+      | *Test.php | test_*.gd | *_test.gd)
       return 0
       ;;
   esac
@@ -118,11 +118,12 @@ is_test_path() {
 is_source_path() {
   local path="$1"
   case "/${path}" in
-    */.claude/* | */.github/* | *.config.* | *.gradle.kts | */build.rs) return 1 ;;
+    */.claude/* | */.github/* | *.config.* | *.gradle.kts | */build.rs \
+      | */addons/*.gd) return 1 ;;
   esac
   case "$path" in
     *.php | *.js | *.mjs | *.cjs | *.jsx | *.ts | *.mts | *.cts | *.tsx | *.rs | *.go | *.py \
-      | *.dart | *.kt) return 0 ;;
+      | *.dart | *.kt | *.gd) return 0 ;;
   esac
   return 1
 }

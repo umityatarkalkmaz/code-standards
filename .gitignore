@@ -83,6 +83,10 @@ local.properties
 captures/
 *.hprof
 
+# --- Godot ---
+.godot/
+*.translation
+
 # --- Project-scoped tool binaries (e.g. ktlint) ---
 .tools/
 

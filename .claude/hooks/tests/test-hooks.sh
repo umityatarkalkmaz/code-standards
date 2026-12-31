@@ -255,6 +255,40 @@ test_kotlin() {
   expect_file_contains "kotlin: formats the file in place" "${PROJECT_DIR}/kt/Fetch.kt" 'fun fetchId(): Int {'
 }
 
+test_gdscript() {
+  local bad='extends Node\n\n\nfunc fetchId() -> int:\n\treturn 1\n'
+  write_file "${PROJECT_DIR}/gd/project.godot" 'config_version=5\n'
+  write_file "${PROJECT_DIR}/gd/bad.gd" "$bad"
+  write_file "${PROJECT_DIR}/gd/addons/plugin/bad.gd" "$bad"
+  if ! have gdlint; then
+    run_check_hook "${PROJECT_DIR}/gd/bad.gd" "gdscript-missing"
+    expect "gdscript: warns when gdlint is missing" 0 "gdlint not installed"
+    skip "gdscript lint" gdlint
+    return 0
+  fi
+  run_check_hook "${PROJECT_DIR}/gd/bad.gd"
+  expect "gdscript: reports gdlint findings with exit 2" 2 "" "function-name"
+
+  run_check_hook "${PROJECT_DIR}/gd/addons/plugin/bad.gd"
+  if [[ "$last_status" == 0 && -z "$last_stdout" ]]; then
+    pass "gdscript: skips third-party addons"
+  else
+    fail "gdscript: skips third-party addons"
+  fi
+
+  write_file "${PROJECT_DIR}/gd/good.gd" 'extends Node\n\n\nfunc fetch_id() -> int:\n\treturn 1\n'
+  run_check_hook "${PROJECT_DIR}/gd/good.gd"
+  if [[ "$last_status" == 0 && -z "$last_stdout" ]]; then
+    pass "gdscript: clean file passes silently"
+  else
+    fail "gdscript: clean file passes silently"
+  fi
+
+  write_file "${PROJECT_DIR}/gd/gdlintrc" 'disable: [function-name]\n'
+  run_check_hook "${PROJECT_DIR}/gd/bad.gd"
+  expect "gdscript: applies the project's gdlintrc" 0 ""
+}
+
 test_html() {
   have python3 || {
     skip "html structure" python3
@@ -342,6 +376,7 @@ main() {
   test_shell
   test_dart
   test_kotlin
+  test_gdscript
   test_html
   test_session_start
   printf '\n%d passed, %d failed, %d skipped\n' "$passed" "$failed" "$skipped"

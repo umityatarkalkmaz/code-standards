@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Kotlin/Android reference (`references/kotlin.md`): ktlint 2.0 for formatting and lint, Android Lint with warnings as errors, Android security rules. detekt is deferred until 2.0 is stable.
 - `check-file.sh` formats and lints `.kt`/`.kts` with ktlint; CI sets up Java 17, validates the Gradle wrapper, installs a pinned, signature-verified ktlint and runs `./gradlew lint` for Android projects.
+- GDScript/Godot reference (`references/gdscript.md`) for Godot 4.8. A player's own save file may be repaired by a migration step or a safe default; network input is still rejected.
+- `check-file.sh` lints `.gd` files outside `addons/` with gdlint; CI installs a pinned gdtoolkit when `project.godot` exists. No formatter: gdformat 4.8.0 turns some valid multi-line lambdas into code Godot rejects.
 - CI installs a pinned golangci-lint (v2.16.0) when a `.golangci.*` config exists, so the Go lint is enforced instead of only warned about.
 - Core rules for HTML structure (`<body>` holds only `<header>`, `<main>`, an optional `<aside>` and `<footer>`, or a single framework root `<div id>` holding them) and for Windows as a target platform; `.gitattributes` normalizes line endings.
 - `.gitignore` entries for Gradle/Kotlin and for project-scoped tool binaries in `.tools/`.
