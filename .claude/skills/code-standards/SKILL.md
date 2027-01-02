@@ -1,6 +1,6 @@
 ---
 name: code-standards
-description: Project coding standards for every language in this repository (PHP, JavaScript/TypeScript, React Native/Expo, Rust, Go, Python, Dart/Flutter, Kotlin/Android). Apply before writing, editing, refactoring or reviewing any source file, config file, test or instruction file (CLAUDE.md), and when scaffolding a project or configuring dependencies, linters or formatters.
+description: Project coding standards for every language in this repository (PHP, JavaScript/TypeScript, React Native/Expo, Rust, Go, Python, Dart/Flutter, Kotlin/Android, GDScript/Godot). Apply before writing, editing, refactoring or reviewing any source file, config file, test or instruction file (CLAUDE.md), and when scaffolding a project or configuring dependencies, linters or formatters.
 ---
 
 # Code Standards
@@ -32,6 +32,7 @@ formatter/linter defaults and tell the user about the gap.
 | `pyproject.toml` | `.py` `.pyi` | [references/python.md](references/python.md) |
 | `pubspec.yaml` | `.dart` | [references/dart.md](references/dart.md) |
 | `settings.gradle.kts`, `build.gradle.kts` | `.kt` `.kts` | [references/kotlin.md](references/kotlin.md) |
+| `project.godot` | `.gd` | [references/gdscript.md](references/gdscript.md) |
 
 - In a monorepo, the nearest marker above the file decides.
 - A new project with no marker yet: create the marker first, as the reference describes.

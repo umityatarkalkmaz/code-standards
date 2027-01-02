@@ -67,7 +67,8 @@ choices.
    `main`. It sets up only the toolchains whose markers exist: Node LTS; uv; PHP from
    `.php-version` or `composer.json` (8.5 if neither states one); Go from `go.mod`, plus a
    pinned golangci-lint when a `.golangci.*` config exists; Flutter stable; Java 17 and a
-   signature-verified, pinned ktlint when `gradlew` exists. Rust, Composer and shellcheck come
+   signature-verified, pinned ktlint when `gradlew` exists; a pinned gdlint when `project.godot`
+   exists. Rust, Composer and shellcheck come
    with the runner. It installs dependencies with `session-start.sh`, then `ci-check.sh` runs
    `check-file.sh` on every changed file. Lint findings fail the job; so does any file a
    formatter changes, because it was committed unformatted. Android projects also run
@@ -93,6 +94,7 @@ choices.
 | `.py .pyi` | `ruff format` | `ruff check` |
 | `.dart` | `dart format` | `flutter analyze` (Flutter packages) or `dart analyze --fatal-infos`, after `pub get` |
 | `.kt .kts` | `ktlint --format` | ktlint (rules and code style from `.editorconfig`) |
+| `.gd` (not in `addons/`) | none | gdlint (rules from `gdlintrc`) |
 | `.html .htm` | none | structure check: `<body>`, or a single root `<div id>` in it, holds only `<header>`, `<main>`, `<aside>`, `<footer>` (plus `<script>`, `<template>`, `<dialog>`) |
 | `.sh .bash` | none | shellcheck |
 
@@ -109,7 +111,8 @@ choices.
   setup script; when one is missing, the hooks only warn and Claude applies the reference
   Checklist manually. Synchronous install delays the first response of a session.
 - **Project-local binaries run as project code**: the hook executes tools from
-  `node_modules/.bin`, `vendor/bin` and `.venv/bin`. Only use it in repositories you trust,
+  `node_modules/.bin`, `vendor/bin` and `.venv/bin`, and tool configs can run code too
+  (`eslint.config.*`, `gdlintrc`). Only use it in repositories you trust,
   the same as running `npm test`.
 - **Requirements**: bash 4.4+ and `jq` or `python3` (to read the hook input). Without
   either, the hook reports that and skips checks. `ci-check.sh` needs `jq` (preinstalled on
